@@ -49,10 +49,7 @@
                                 </a>
                             </li>
                             <li>
-                                <a class="nav-link custom_nav-a"
-                                   asp-controller="Account" asp-action="Index">
-                                    Вход/Регистрация
-                                </a>
+                                @await Html.PartialAsync("_AuthenticatedPartial")
                             </li>
                         </ul>
                     </nav>

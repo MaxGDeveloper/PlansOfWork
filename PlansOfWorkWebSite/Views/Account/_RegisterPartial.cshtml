@@ -1,0 +1,26 @@
+﻿@model RegisterModel
+
+<form asp-controller="Account" asp-action="Register" method="post">
+    @Html.AntiForgeryToken()
+    <div class="form-group">
+        <label asp-for="RegisterLogin"></label>
+        <input asp-for="RegisterLogin" class="form-control" />
+        <span asp-validation-for="RegisterLogin" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="RegisterPassword"></label>
+        <input asp-for="RegisterPassword" class="form-control" />
+        <span asp-validation-for="RegisterPassword" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-success mt-2">Зарегистрироваться</button>
+</form>

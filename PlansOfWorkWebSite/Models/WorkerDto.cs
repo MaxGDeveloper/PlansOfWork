@@ -1,6 +1,6 @@
 ﻿namespace PlansOfWorkWebSite.Models;
 
-public class woirkerDto
+public class WorkerDto
 {
     public int RnWorker { get; set; }
 

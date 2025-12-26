@@ -1,0 +1,29 @@
+﻿@using System.Security.Claims
+
+@if (User.Identity?.IsAuthenticated ?? false)
+{
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">👤 @User.Identity.Name</a>
+        <ul class="dropdown-menu">
+            <li>
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post"
+                      class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="nav-link btn btn-link">
+                        Выйти
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </li>
+}
+else
+{
+    <a class="nav-link custom_nav-a"
+       asp-controller="Account"
+       asp-action="Index">
+        Вход / Регистрация
+    </a>
+}
