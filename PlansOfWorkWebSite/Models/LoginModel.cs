@@ -16,5 +16,5 @@ public class LoginModel
     public string? LoginPassword { get; set; } = string.Empty;
 
     [Display(Name = "Запомнить меня")]
-    public bool RememberMe { get; set; }
+    public bool LoginRememberMe { get; set; }
 }

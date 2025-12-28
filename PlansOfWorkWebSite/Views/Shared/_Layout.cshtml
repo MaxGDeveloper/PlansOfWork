@@ -36,7 +36,7 @@
                 <div class="collapse navbar-collapse justify-content-end" id="navurl">
                     <nav>
                         <ul class="navbar-nav nav-underline flex-column justify-content-end flex-lg-row text-center gap-lg-5">
-                            @if (User.Identity?.IsAuthenticated ?? false && User.IsInRole("manager"))
+                            @if (User.Identity?.IsAuthenticated == true && User.IsInRole("manager"))
                             {
                                 <li class="nav-item">
                                     <a class="nav-link custom_nav-a"

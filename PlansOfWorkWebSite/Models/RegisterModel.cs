@@ -25,5 +25,5 @@ public class RegisterModel
     public string? FullName { get; set; } = string.Empty;
 
     [Display(Name = "Запомнить меня")]
-    public bool RememberMe { get; set; }
+    public bool RegisterRememberMe { get; set; }
 }

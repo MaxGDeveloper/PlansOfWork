@@ -79,19 +79,25 @@ public class AccountController : Controller
         };
 
         if (!string.IsNullOrEmpty(worker.RoleWorker))
-            claims.Add(new(ClaimTypes.Role, worker.RoleWorker));
+        {
+            claims.Add(new(ClaimTypes.Role, worker.RoleWorker.Trim().ToLowerInvariant()));
+        }
 
         ClaimsIdentity identity = new(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+        await HttpContext.SignOutAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme
+        );
 
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity),
-            new AuthenticationProperties { IsPersistent = model.RememberMe });
+            new AuthenticationProperties { IsPersistent = model.LoginRememberMe });
 
         return RedirectToAction("Index", "Home");
     }
 
-    [HttpGet]
+    [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterModel model)
     {
@@ -148,15 +154,19 @@ public class AccountController : Controller
 
             if (!string.IsNullOrEmpty(worker.RoleWorker))
             {
-                claims.Add(new(ClaimTypes.Role, worker.RoleWorker));
+                claims.Add(new(ClaimTypes.Role, worker.RoleWorker.Trim().ToLowerInvariant()));
             }
 
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
+
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(identity),
-                new AuthenticationProperties { IsPersistent = model.RememberMe } // или model.RememberMe если есть флаг
+                new AuthenticationProperties { IsPersistent = model.RegisterRememberMe } // или model.RememberMe если есть флаг
             );
 
             return RedirectToAction("Index", "Home");
