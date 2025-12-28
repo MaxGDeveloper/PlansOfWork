@@ -23,4 +23,7 @@ public class RegisterModel
     [Required(ErrorMessage = "Введите ваше полное имя")]
     [Display(Name = "ФИО")]
     public string? FullName { get; set; } = string.Empty;
+
+    [Display(Name = "Запомнить меня")]
+    public bool RememberMe { get; set; }
 }

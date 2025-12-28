@@ -36,12 +36,15 @@
                 <div class="collapse navbar-collapse justify-content-end" id="navurl">
                     <nav>
                         <ul class="navbar-nav nav-underline flex-column justify-content-end flex-lg-row text-center gap-lg-5">
-                            <li class="nav-item">
-                                <a class="nav-link custom_nav-a"
-                                   asp-controller="Home" asp-action="Index">
-                                    Создать планы
-                                </a>
-                            </li>
+                            @if (User.Identity?.IsAuthenticated ?? false && User.IsInRole("manager"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link custom_nav-a"
+                                       asp-controller="Home" asp-action="Index">
+                                        Создать планы
+                                    </a>
+                                </li>
+                            }
                             <li class="nav-item">
                                 <a class="nav-link custom_nav-a"
                                    asp-controller="Home" asp-action="Index">

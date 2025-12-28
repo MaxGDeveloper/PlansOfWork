@@ -18,14 +18,14 @@ public class AccountController : Controller
     [HttpGet]
     public IActionResult Index()
     {
-        return View("Index", new HomeIndexViewModel());
+        return View("Index", new AuthenticationViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginModel model)
     {
-        var viewModel = new HomeIndexViewModel
+        AuthenticationViewModel viewModel = new()
         {
             Login = model
         };
@@ -36,15 +36,30 @@ public class AccountController : Controller
             return View("Index", viewModel);
         }
 
-        var client = _httpClientFactory.CreateClient("Api");
-        HttpResponseMessage authResponse = await client.PostAsync(
-            $"authorization?login={model.LoginUsername}&password={model.LoginPassword}",
-            null);
+        HttpClient client = _httpClientFactory.CreateClient("Api");
+
+        // Кодируем параметры
+        string url = "authorization?"
+            + "login=" + Uri.EscapeDataString(model.LoginUsername ?? string.Empty)
+            + "&password=" + Uri.EscapeDataString(model.LoginPassword ?? string.Empty);
+
+        HttpResponseMessage authResponse;
+
+        try
+        {
+            authResponse = await client.PostAsync(url, null);
+        }
+        catch (Exception ex)
+        {
+            viewModel.RegisterError = "Ошибка при обращении к API: " + ex.Message;
+            return View("Index", viewModel);
+        }
 
         string responseContent = await authResponse.Content.ReadAsStringAsync();
+
         if (!authResponse.IsSuccessStatusCode || responseContent != "Успешная авторизация.")
         {
-            viewModel.LoginError = "Неверный логин или пароль";
+            viewModel.LoginError = responseContent;
             return View("Index", viewModel);
         }
 
@@ -76,8 +91,85 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Home");
     }
 
-    [HttpPost]
+    [HttpGet]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(RegisterModel model)
+    {
+        AuthenticationViewModel viewModel = new()
+        {
+            Register = model
+        };
+
+        if (!ModelState.IsValid)
+        {
+            viewModel.LoginError = "Проверьте введённые данные";
+            return View("Index", viewModel);
+        }
+
+        HttpClient client = _httpClientFactory.CreateClient("Api");
+
+        // Кодируем параметры
+        string url = "register?"
+            + "login=" + Uri.EscapeDataString(model.RegisterLogin ?? string.Empty)
+            + "&fio=" + Uri.EscapeDataString(model.FullName ?? string.Empty)
+            + "&emailAddress=" + Uri.EscapeDataString(model.Email ?? string.Empty)
+            + "&password=" + Uri.EscapeDataString(model.RegisterPassword ?? string.Empty);
+
+        HttpResponseMessage apiResponse;
+
+        try
+        {
+            apiResponse = await client.PostAsync(url, null);
+        }
+        catch (Exception ex)
+        {
+            viewModel.RegisterError = "Ошибка при обращении к API: " + ex.Message;
+            return View("Index", viewModel);
+        }
+
+        string responseContent = await apiResponse.Content.ReadAsStringAsync();
+
+        if (!apiResponse.IsSuccessStatusCode || responseContent != "Успешная регистрация.")
+        {
+            viewModel.LoginError = responseContent;
+            return View("Index", viewModel);
+        }
+
+        WorkerDto? worker = await GetWorkerInfoAsync(model.RegisterLogin!);
+
+        if (worker != null)
+        {
+            List<Claim> claims = new List<Claim>
+            {
+                new(ClaimTypes.NameIdentifier, worker.LoginWorker),
+                new(ClaimTypes.Name, worker.FioWorker),
+                new(ClaimTypes.Email, worker.Email ?? string.Empty)
+            };
+
+            if (!string.IsNullOrEmpty(worker.RoleWorker))
+            {
+                claims.Add(new(ClaimTypes.Role, worker.RoleWorker));
+            }
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identity),
+                new AuthenticationProperties { IsPersistent = model.RememberMe } // или model.RememberMe если есть флаг
+            );
+
+            return RedirectToAction("Index", "Home");
+        }
+        else
+        {
+            // Если по какой-то причине не удалось получить информацию о только что созданном пользователе,
+            // возвращаемся на Index и предложим залогиниться.
+            viewModel.Login.LoginUsername = model.RegisterLogin ?? string.Empty;
+            return View("Index", viewModel);
+        }
+    }
+
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
