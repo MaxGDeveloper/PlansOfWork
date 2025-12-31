@@ -1,4 +1,6 @@
-﻿@model LoginModel
+﻿@using PlansOfWorkWebSite.Models.Account
+
+@model LoginModel
 
 <form asp-controller="Account" asp-action="Login" method="post">
     @Html.AntiForgeryToken()

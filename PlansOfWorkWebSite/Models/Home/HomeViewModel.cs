@@ -1,4 +1,6 @@
-﻿namespace PlansOfWorkWebSite.Models;
+﻿using PlansOfWorkWebSite.Models.DTOs;
+
+namespace PlansOfWorkWebSite.Models.Home;
 
 public class HomeViewModel
 {

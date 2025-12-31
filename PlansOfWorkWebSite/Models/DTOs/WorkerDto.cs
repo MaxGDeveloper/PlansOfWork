@@ -1,4 +1,4 @@
-﻿namespace PlansOfWorkWebSite.Models;
+﻿namespace PlansOfWorkWebSite.Models.DTOs;
 
 public class WorkerDto
 {

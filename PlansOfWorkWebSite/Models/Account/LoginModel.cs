@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace PlansOfWorkWebSite.Models;
+namespace PlansOfWorkWebSite.Models.Account;
 
 public class LoginModel
 {

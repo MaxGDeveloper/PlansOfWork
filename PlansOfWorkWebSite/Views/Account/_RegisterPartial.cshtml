@@ -1,4 +1,6 @@
-﻿@model RegisterModel
+﻿@using PlansOfWorkWebSite.Models.Account
+
+@model RegisterModel
 
 <form asp-controller="Account" asp-action="Register" method="post">
     @Html.AntiForgeryToken()

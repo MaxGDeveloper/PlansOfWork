@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
-using PlansOfWorkWebSite.Models;
+using PlansOfWorkWebSite.Models.Account;
+using PlansOfWorkWebSite.Models.DTOs;
 using System.Security.Claims;
 
 namespace PlansOfWorkWebSite.Controllers;
