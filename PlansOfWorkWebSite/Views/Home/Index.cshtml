@@ -1,4 +1,5 @@
-﻿@using PlansOfWorkWebSite.Models.Home
+﻿@using PlansOfWorkWebSite.Models.DTOs
+@using PlansOfWorkWebSite.Models.Home
 
 @{
     @model HomeViewModel;
@@ -34,14 +35,14 @@
 
                         <div class="card m-2">
                             <div class="card-body">
-                                <h4 class="card-title">@item.FioWorker</h4>
+                                <h4 class="card-header">@item.FioWorker</h4>
                                 <p class="card-text m-0">
                                     Почта: @item.Email
                                 </p>
                                 <p class="card-text m-0">Роль: Работник</p>
                                 <div class="d-flex justify-content-around gap-2">
                                     <button type="button" class="btn btn-primary">Посмотреть прогресс</button>
-                                    <button type="button" class="btn btn-success">Создать пункт плана</button>
+                                    <a asp-controller="AddPlan" asp-action="Index" asp-route-id="@item.RnWorker" class="btn btn-success">Создать пункт плана</a>
                                 </div>
                             </div>
                         </div>

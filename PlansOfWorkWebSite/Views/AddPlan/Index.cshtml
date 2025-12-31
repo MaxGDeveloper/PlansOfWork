@@ -1,1 +1,79 @@
-﻿
+﻿@using PlansOfWorkWebSite.Models.AddPlan
+
+@{
+    @model AddPlanViewModel;
+}
+
+<h1 class="text-center">Создание пункта плана</h1>
+
+<section class="d-flex justify-content-center">
+    <div class="mycustom-card p-3" style="width: 500px">
+        <form asp-action="AddPlan" method="post" class="needs-validation" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <!-- WorkerFio - стандартное поле -->
+            <div class="mb-3">
+                <label asp-for="planModel.WorkerFio" class="form-label">ФИО сотрудника *</label>
+                <input asp-for="planModel.WorkerFio" class="form-control form-control-lg"
+                       placeholder="Введите ФИО сотрудника" readonly>
+                <span asp-validation-for="planModel.WorkerFio" class="text-danger small"></span>
+            </div>
+
+            <!-- Title - большое поле для заголовка -->
+            <div class="mb-3">
+                <label asp-for="planModel.Title" class="form-label">Заголовок задачи *</label>
+                <input asp-for="planModel.Title" class="form-control form-control-lg w-100"
+                       placeholder="Краткое описание задачи (макс. 200 символов)">
+                <div class="form-text text-muted">
+                    <span id="titleCounter" class="m-1">0</span>/200 символов
+                </div>
+                <span asp-validation-for="planModel.Title" class="text-danger small"></span>
+            </div>
+
+            <!-- Description - большое текстовое поле -->
+            <div class="mb-3">
+                <label asp-for="planModel.Description" class="form-label">Подробное описание</label>
+                <textarea asp-for="planModel.Description" class="form-control"
+                          rows="4"
+                          placeholder="Детальное описание задачи (макс. 1000 символов)"></textarea>
+                <div class="form-text text-muted">
+                    <span id="descCounter" class="m-1">0</span>/1000 символов
+                </div>
+                <span asp-validation-for="planModel.Description" class="text-danger small"></span>
+            </div>
+
+            <!-- Month - выпадающий список -->
+            <div class="mb-3">
+                <label asp-for="planModel.Month" class="form-label">Месяц выполнения *</label>
+                <select asp-for="planModel.Month" class="form-select form-select-lg">
+                    <option value="">Выберите месяц</option>
+                    <option value="Январь">Январь</option>
+                    <option value="Февраль">Февраль</option>
+                    <option value="Март">Март</option>
+                    <option value="Апрель">Апрель</option>
+                    <option value="Май">Май</option>
+                    <option value="Июнь">Июнь</option>
+                    <option value="Июль">Июль</option>
+                    <option value="Август">Август</option>
+                    <option value="Сентябрь">Сентябрь</option>
+                    <option value="Октябрь">Октябрь</option>
+                    <option value="Ноябрь">Ноябрь</option>
+                    <option value="Декабрь">Декабрь</option>
+                </select>
+                <span asp-validation-for="planModel.Month" class="text-danger small"></span>
+            </div>
+
+            <input asp-for="planModel.Status" class="form-control form-control-lg w-100" readonly value="Активная">
+
+            <!-- Кнопки отправки -->
+            <div class="d-flex gap-2 mt-2">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-save"></i> Сохранить план
+                </button>
+                <a asp-action="Index" asp-controller="Home" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-arrow-left"></i> Назад
+                </a>
+            </div>
+        </form>
+    </div>
+</section>
