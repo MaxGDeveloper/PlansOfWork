@@ -4,19 +4,19 @@
 }
 
 .page {
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background-color: var(--website-background);
+    min-height: 100vh;
     background: linear-gradient(to right, #e2e2e2, #c9d6ff)
-}
-
-main {
-    flex: 1;
 }
 
 header {
     padding: 0 20px;
+}
+
+main {
+    flex: 1;
+    margin: 10px;
 }
 
 /* Стили для кнопки-гамбургера */

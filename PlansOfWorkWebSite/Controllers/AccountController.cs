@@ -188,9 +188,9 @@ public class AccountController : Controller
 
     private async Task<WorkerDto?> GetWorkerInfoAsync(string login)
     {
-        var client = _httpClientFactory.CreateClient("Api");
+        HttpClient client = _httpClientFactory.CreateClient("Api");
 
-        var response = await client.GetAsync($"workerinfo?login={Uri.EscapeDataString(login)}");
+        HttpResponseMessage response = await client.GetAsync($"workerinfo?login={Uri.EscapeDataString(login)}");
 
         if (!response.IsSuccessStatusCode) return null;
 

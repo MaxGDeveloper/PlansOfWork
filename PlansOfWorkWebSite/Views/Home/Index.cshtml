@@ -1,24 +1,52 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    @model HomeViewModel;
+    ViewData["Title"] = "Главная страница";
 }
 
-<h2>Главная страница!</h2>
-
-@if (User?.Identity?.IsAuthenticated ?? false)
-{
-    <div style="background:#fff4; padding:10px; border:1px solid #ccc; margin:10px;">
-        <h4>Debug Identities (@User.Identities.Count())</h4>
-        @foreach (var id in User.Identities)
-        {
-            <div>
-                <strong>AuthType:</strong> @id.AuthenticationType
-                <ul>
-                    @foreach (var c in id.Claims)
-                    {
-                        <li>@c.Type : @c.Value</li>
-                    }
-                </ul>
+<div class="home__root">
+    <!-- Заголовок -->
+    @if (User.Identity?.IsAuthenticated == false)
+    {
+        <h1 class="text-center">Добро пожаловать на сайт заполнения планов работ.</h1>
+        <div class="d-flex justify-content-center">
+            <div class="alert alert-primary" role="alert">
+                <h5 class="text-center">Вы не авторизованы. Перед использованием сервиса, необходимо авторизоваться/зарегистрироваться.</h5>
             </div>
-        }
-    </div>
-}
+        </div>
+    }
+    else if (User.IsInRole("manager"))
+    {
+        <h1 class="text-center">Добро пожаловать, менеджер: @User.Identity?.Name</h1>
+
+        <div class="mycustom-card">
+            <h4 class="text-center">Список подчиненных работников</h4>
+            @if (Model.WorkerList == null || !string.IsNullOrEmpty(Model.ErrorText))
+            {
+                <p class="text-center">Работников нет, или произошла ошибка</p>
+            }
+            else
+            {
+                <div class="worker__list">
+                    @foreach (WorkerDto item in Model.WorkerList)
+                    {
+
+                        <div class="card m-2">
+                            <div class="card-body">
+                                <h4 class="card-title">@item.FioWorker</h4>
+                                <p class="card-text m-0">
+                                    Почта: @item.Email
+                                </p>
+                                <p class="card-text m-0">Роль: Работник</p>
+                                <div class="d-flex justify-content-around gap-2">
+                                    <button type="button" class="btn btn-primary">Посмотреть прогресс</button>
+                                    <button type="button" class="btn btn-success">Создать пункт плана</button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+

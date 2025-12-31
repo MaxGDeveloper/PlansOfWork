@@ -6,8 +6,40 @@ namespace PlansOfWorkWebSite.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+
+    private readonly IHttpClientFactory _httpClientFactory;
+
+    public HomeController(IHttpClientFactory httpClientFactory)
     {
+        _httpClientFactory = httpClientFactory;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        if (User.Identity?.IsAuthenticated == true && User.IsInRole("manager"))
+        {
+            HomeViewModel viewModel = new();
+
+            HttpClient client = _httpClientFactory.CreateClient("Api");
+
+            HttpResponseMessage authResponse;
+
+            try
+            {
+                authResponse = await client.GetAsync("homeworkers");
+
+                viewModel.WorkerList = await authResponse.Content.ReadFromJsonAsync<List<WorkerDto>>();
+            }
+            catch (Exception ex)
+            {
+                viewModel.ErrorText = "Ошибка при обращении к API: " + ex.Message;
+                return View("Index", viewModel);
+            }
+
+            return View(viewModel);
+        }
+
         return View();
     }
 
