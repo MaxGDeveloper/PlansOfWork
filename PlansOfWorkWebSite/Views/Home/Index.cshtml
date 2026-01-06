@@ -7,42 +7,75 @@
 }
 
 <div class="home__root">
-    <!-- Заголовок -->
     @if (User.Identity?.IsAuthenticated == false)
     {
-        <h1 class="text-center">Добро пожаловать на сайт заполнения планов работ.</h1>
+        <div class="page-header">
+            <h1>Добро пожаловать на сайт заполнения планов работ</h1>
+            <p>Авторизуйтесь, чтобы создавать и отслеживать планы сотрудников</p>
+        </div>
+
         <div class="d-flex justify-content-center">
-            <div class="alert alert-primary" role="alert">
-                <h5 class="text-center">Вы не авторизованы. Перед использованием сервиса, необходимо авторизоваться/зарегистрироваться.</h5>
+            <div class="alert alert-primary" role="alert" style="max-width:760px; width:100%;">
+                <h5 class="text-center mb-1">Вы не авторизованы</h5>
+                <p class="text-center mb-0">Перед использованием сервиса, пожалуйста, авторизуйтесь или зарегистрируйтесь.</p>
             </div>
         </div>
     }
     else if (User.IsInRole("manager"))
     {
-        <h1 class="text-center">Добро пожаловать, менеджер: @User.Identity?.Name</h1>
+        <div class="page-header">
+            <h1>Добро пожаловать, менеджер: @User.Identity?.Name</h1>
+            <p>Управление планами и контроль выполнения задач подчинённых</p>
+        </div>
 
         <div class="mycustom-card">
-            <h4 class="text-center">Список подчиненных работников</h4>
+            <div class="d-flex gap-2 align-items-center justify-content-center">
+                <i class="bi bi-card-list" style="font-size: 24px"></i>
+                <h4 class="m-0">Список подчинённых работников</h4>
+            </div>
+
             @if (Model.WorkerList == null || !string.IsNullOrEmpty(Model.ErrorText))
             {
-                <p class="text-center">Работников нет, или произошла ошибка</p>
+                <div class="empty-state">
+                    <h5>Подчинённые не найдены</h5>
+                    <p>Работников нет, или произошла ошибка при загрузке. Проверьте сеть или настройки пользователей.</p>
+                </div>
             }
             else
             {
-                <div class="worker__list">
+                <div class="worker__list mt-2">
                     @foreach (WorkerDto item in Model.WorkerList)
                     {
-
-                        <div class="card m-2">
+                        <div class="worker-card card" role="article">
                             <div class="card-body">
-                                <h4 class="card-header">@item.FioWorker</h4>
-                                <p class="card-text m-0">
-                                    Почта: @item.Email
-                                </p>
-                                <p class="card-text m-0">Роль: Работник</p>
-                                <div class="d-flex justify-content-around gap-2">
-                                    <button type="button" class="btn btn-primary">Посмотреть прогресс</button>
-                                    <a asp-controller="AddPlan" asp-action="Index" asp-route-id="@item.RnWorker" class="btn btn-success">Создать пункт плана</a>
+                                <div>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <i class="bi bi-person-fill"></i>
+                                        <h5 class="card-title">@item.FioWorker</h5>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <i class="bi bi-envelope-at-fill" style="color: #6b7280"></i>
+                                        <p class="card-email">@item.Email</p>
+                                    </div>
+                                    <span class="role-badge" title="Роль сотрудника">Работник</span>
+                                </div>
+
+                                <div class="card-actions">
+                                    <!-- Кнопка Просмотреть прогресс — менее доминирующая -->
+                                    <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-1" title="Посмотреть прогресс">
+                                        <i class="bi bi-bar-chart-line-fill"></i>
+                                        <span>Прогресс</span>
+                                    </button>
+
+                                    <!-- Кнопка Создать пункт плана — основной CTA -->
+                                    <a asp-controller="AddPlan"
+                                       asp-action="Index"
+                                       asp-route-id="@item.RnWorker"
+                                       class="btn btn-outline-success d-flex align-items-center gap-1"
+                                       title="Создать пункт плана для @item.FioWorker">
+                                        <i class="bi bi-plus-lg"></i>
+                                        <span>Создать пункт плана</span>
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -52,4 +85,3 @@
         </div>
     }
 </div>
-
