@@ -107,7 +107,6 @@
     flex: 1 1 auto;
 }
 
-/* Заголовок карточки */
 .worker-card .card-title {
     font-size: 17px;
     font-weight: 700;
@@ -132,7 +131,6 @@
     border: 1px solid rgba(67,56,202,0.08);
 }
 
-/* Блок кнопок внизу карточки выравнивается по нижнему краю */
 .worker-card .card-actions {
     margin-top: auto;
     display: flex;
@@ -144,14 +142,21 @@
     padding: 8px 10px;
 }
 
-/* Primary/secondary визуал */
 .btn-outline-primary {
     border-color: rgba(59,130,246,0.25);
     color: #2563eb;
     background: transparent;
 }
 
-/* Плавные отступы и маленькие улучшения для мобильных */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    color: #6b7280;
+}
+
 @media (max-width: 640px) {
     .home__root {
         margin: 18px 12px;
@@ -168,14 +173,4 @@
     .worker__list {
         gap: 12px;
     }
-}
-
-/* Пустое состояние */
-.empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    margin-top: 12px;
-    color: #6b7280;
 }
