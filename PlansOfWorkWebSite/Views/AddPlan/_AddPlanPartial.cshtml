@@ -1,1 +1,68 @@
-﻿
+﻿@using PlansOfWorkWebSite.Models.AddPlan;
+
+@model AddPlanModel
+
+<form asp-controller="AddPlan" asp-action="CreatePlan" method="post">
+    @Html.AntiForgeryToken()
+    <div class="d-flex flex-column gap-3">
+        <!-- ФИО -->
+        <div class="form-group">
+            <label asp-for="WorkerFio"></label>
+            <input asp-for="WorkerFio"
+                   class="form-control"
+                   readonly />
+            <span asp-validation-for="WorkerFio" class="text-danger"></span>
+        </div>
+
+        <!-- Заголовок -->
+        <div class="form-group">
+            <label asp-for="Title"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <!-- Описание -->
+        <div class="form-group">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description"
+                      class="form-control"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <!-- Месяц -->
+        <div class="form-group">
+            <label asp-for="Month" class="form-label"></label>
+            <select asp-for="Month" class="form-select">
+                <option value="">-- Выберите месяц --</option>
+                <option>Январь</option>
+                <option>Февраль</option>
+                <option>Март</option>
+                <option>Апрель</option>
+                <option>Май</option>
+                <option>Июнь</option>
+                <option>Июль</option>
+                <option>Август</option>
+                <option>Сентябрь</option>
+                <option>Октябрь</option>
+                <option>Ноябрь</option>
+                <option>Декабрь</option>
+            </select>
+            <span asp-validation-for="Month" class="text-danger"></span>
+        </div>
+
+        <input asp-for="Status" type="hidden" />
+
+        <div class="form-actions">
+            <a asp-controller="Home" asp-action="Index"
+               class="btn btn-outline-secondary d-flex align-items-center gap-1" title="Вернуться">
+                <i class="bi bi-arrow-left"></i>
+                <span>Назад</span>
+            </a>
+
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-plus"></i>
+                <span>Создать план</span>
+            </button>
+        </div>
+    </div>
+</form>

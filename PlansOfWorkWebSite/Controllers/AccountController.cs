@@ -31,12 +31,6 @@ public class AccountController : Controller
             Login = model
         };
 
-        if (!ModelState.IsValid)
-        {
-            viewModel.LoginError = "Проверьте введённые данные";
-            return View("Index", viewModel);
-        }
-
         HttpClient client = _httpClientFactory.CreateClient("Api");
 
         // Кодируем параметры
@@ -52,7 +46,7 @@ public class AccountController : Controller
         }
         catch (Exception ex)
         {
-            viewModel.RegisterError = "Ошибка при обращении к API: " + ex.Message;
+            viewModel.LoginError = "Ошибка при обращении к API: " + ex.Message;
             return View("Index", viewModel);
         }
 
@@ -107,12 +101,6 @@ public class AccountController : Controller
             Register = model
         };
 
-        if (!ModelState.IsValid)
-        {
-            viewModel.LoginError = "Проверьте введённые данные";
-            return View("Index", viewModel);
-        }
-
         HttpClient client = _httpClientFactory.CreateClient("Api");
 
         // Кодируем параметры
@@ -138,7 +126,7 @@ public class AccountController : Controller
 
         if (!apiResponse.IsSuccessStatusCode || responseContent != "Успешная регистрация.")
         {
-            viewModel.LoginError = responseContent;
+            viewModel.RegisterError = responseContent;
             return View("Index", viewModel);
         }
 

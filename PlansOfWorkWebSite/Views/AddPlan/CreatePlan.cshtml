@@ -1,1 +1,21 @@
-﻿<h2>Планы работ ваыаыавы</h2>
+﻿@using PlansOfWorkWebSite.Models.AddPlan
+@model AddPlanViewModel
+
+@{
+    ViewData["Title"] = "Создание плана работ";
+}
+
+<div class="add-plan-page">
+    <div class="add-plan-header">
+        <h1>Создание плана работ</h1>
+        <p>Заполните информацию о задаче для выбранного сотрудника</p>
+    </div>
+
+    <div class="add-plan-card">
+        @await Html.PartialAsync("_AddPlanPartial", Model.PlanModel)
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

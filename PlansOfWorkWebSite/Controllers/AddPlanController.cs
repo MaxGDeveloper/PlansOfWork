@@ -1,84 +1,50 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using PlansOfWorkWebSite.Models.AddPlan;
+using PlansOfWorkWebSite.Models.DTOs;
 
-namespace PlansOfWorkWebSite.Controllers
+namespace PlansOfWorkWebSite.Controllers;
+
+public class AddPlanController : Controller
 {
-    public class AddPlanController : Controller
+    private readonly IHttpClientFactory _httpClientFactory;
+
+    public AddPlanController(IHttpClientFactory httpClientFactory)
     {
-        // GET: AddPlanController
-        public ActionResult CreateForWorker(int id)
-        {
-            Console.WriteLine(id);
-            return View("CreatePlan");
-        }
+        _httpClientFactory = httpClientFactory;
+    }
 
-        // GET: AddPlanController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
+    // GET: AddPlanController
+    [HttpGet]
+    public async Task<ActionResult> CreateForWorker(int id)
+    {
+        WorkerDto? worker = await GetWorkerInfoAsync(id);
 
-        // GET: AddPlanController/Create
-        public ActionResult Create()
+        AddPlanViewModel model = new()
         {
-            return View();
-        }
-
-        // POST: AddPlanController/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
-        {
-            try
+            PlanModel = new()
             {
-                return RedirectToAction(nameof(Index));
+                WorkerFio = worker?.FioWorker
             }
-            catch
-            {
-                return View();
-            }
-        }
+        };
 
-        // GET: AddPlanController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
+        return View("CreatePlan", model);
+    }
 
-        // POST: AddPlanController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<ActionResult> CreatePlan()
+    {
+        return RedirectToAction("Index", "Home");
+    }
 
-        // GET: AddPlanController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
+    private async Task<WorkerDto?> GetWorkerInfoAsync(int id)
+    {
+        HttpClient client = _httpClientFactory.CreateClient("Api");
 
-        // POST: AddPlanController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
+        HttpResponseMessage response = await client.GetAsync($"workerinfoid?workerId={id}");
+
+        if (!response.IsSuccessStatusCode) return null;
+
+        return await response.Content.ReadFromJsonAsync<WorkerDto>();
     }
 }
