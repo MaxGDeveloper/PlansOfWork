@@ -10,14 +10,14 @@
     <div class="authorization-card p-4">
         <ul class="nav nav-tabs" id="myTab" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Авторизация</button>
+                <button class="nav-link @(Model.ActiveTab == AuthTab.Login ? "active" : "")" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Авторизация</button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Регистрация</button>
+                <button class="nav-link @(Model.ActiveTab == AuthTab.Register ? "active" : "")" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Регистрация</button>
             </li>
         </ul>
         <div class="tab-content" id="myTabContent">
-            <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+            <div class="tab-pane fade @(Model.ActiveTab == AuthTab.Login ? "show active" : "")" id="home" role="tabpanel" aria-labelledby="home-tab">
                 <!-- Форма авторизации с собственной моделью -->
                 @await Html.PartialAsync("_LoginPartial", Model.Login)
                 @if (!string.IsNullOrEmpty(Model.LoginError))
@@ -25,7 +25,7 @@
                     <div class="alert alert-danger mt-2">@Model.LoginError</div>
                 }
             </div>
-            <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+            <div class="tab-pane fade @(Model.ActiveTab == AuthTab.Register ? "show active" : "")" id="profile" role="tabpanel" aria-labelledby="profile-tab">
                 <!-- Форма регистрации с собственной моделью -->
                 @await Html.PartialAsync("_RegisterPartial", Model.Register)
                 @if (!string.IsNullOrEmpty(Model.RegisterError))

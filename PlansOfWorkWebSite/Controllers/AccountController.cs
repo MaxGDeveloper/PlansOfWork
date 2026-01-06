@@ -47,6 +47,8 @@ public class AccountController : Controller
         catch (Exception ex)
         {
             viewModel.LoginError = "Ошибка при обращении к API: " + ex.Message;
+            viewModel.ActiveTab = AuthTab.Login;
+
             return View("Index", viewModel);
         }
 
@@ -55,6 +57,8 @@ public class AccountController : Controller
         if (!authResponse.IsSuccessStatusCode || responseContent != "Успешная авторизация.")
         {
             viewModel.LoginError = responseContent;
+            viewModel.ActiveTab = AuthTab.Login;
+
             return View("Index", viewModel);
         }
 
@@ -62,6 +66,8 @@ public class AccountController : Controller
         if (worker == null)
         {
             viewModel.LoginError = "Не удалось получить данные пользователя";
+            viewModel.ActiveTab = AuthTab.Login;
+
             return View("Index", viewModel);
         }
 
@@ -119,6 +125,8 @@ public class AccountController : Controller
         catch (Exception ex)
         {
             viewModel.RegisterError = "Ошибка при обращении к API: " + ex.Message;
+            viewModel.ActiveTab = AuthTab.Register;
+
             return View("Index", viewModel);
         }
 
@@ -127,6 +135,8 @@ public class AccountController : Controller
         if (!apiResponse.IsSuccessStatusCode || responseContent != "Успешная регистрация.")
         {
             viewModel.RegisterError = responseContent;
+            viewModel.ActiveTab = AuthTab.Register;
+
             return View("Index", viewModel);
         }
 

@@ -9,4 +9,12 @@ public class AuthenticationViewModel
     public string? LoginError { get; set; }
 
     public string? RegisterError { get; set; }
+
+    public AuthTab ActiveTab { get; set; } = AuthTab.Login;
+}
+
+public enum AuthTab
+{
+    Login,
+    Register
 }
