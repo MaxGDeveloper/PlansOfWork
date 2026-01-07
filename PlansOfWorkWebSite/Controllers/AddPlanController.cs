@@ -48,12 +48,12 @@ public class AddPlanController : Controller
     [ValidateAntiForgeryToken]
     public async Task<ActionResult> CreatePlan(AddPlanModel model)
     {
-        Claim? userIdClaim = User?.FindFirst("UserId");
+        Claim? managerIdClaim = User?.FindFirst("UserId");
 
-        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int managerId))
+        if (managerIdClaim == null || !int.TryParse(managerIdClaim.Value, out int managerId))
         {
             // безопасное поведение: положим ошибку в TempData и перенаправим
-            TempData["ErrorMessage"] = "Не удалось определить текущего пользователя. Пожалуйста, авторизуйтесь снова.";
+            TempData["ErrorMessage"] = "Не удалось определить менеджера. Пожалуйста, авторизуйтесь снова.";
 
             return RedirectToAction("Index", "Home");
         }

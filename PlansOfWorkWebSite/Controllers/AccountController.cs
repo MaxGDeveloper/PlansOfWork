@@ -35,7 +35,7 @@ public class AccountController : Controller
 
         // Кодируем параметры
         string url = "authorization?"
-            + "login=" + Uri.EscapeDataString(model.LoginUsername ?? string.Empty)
+            + "login=" + Uri.EscapeDataString(model.LoginUsername?.Trim() ?? string.Empty)
             + "&password=" + Uri.EscapeDataString(model.LoginPassword ?? string.Empty);
 
         HttpResponseMessage authResponse;
@@ -189,7 +189,7 @@ public class AccountController : Controller
     {
         HttpClient client = _httpClientFactory.CreateClient("Api");
 
-        HttpResponseMessage response = await client.GetAsync($"workerinfo?login={Uri.EscapeDataString(login)}");
+        HttpResponseMessage response = await client.GetAsync($"workerinfo?login={Uri.EscapeDataString(login.Trim())}");
 
         if (!response.IsSuccessStatusCode) return null;
 
