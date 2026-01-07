@@ -83,5 +83,38 @@
                 </div>
             }
         </div>
+        <div class="container mt-3">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert" id="flash-success">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            else if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert" id="flash-error">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+        </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        setTimeout(function(){
+            var msg = document.getElementById('flash-success');
+            if (msg) {
+                msg.classList.remove('show');
+                setTimeout(function(){ msg.remove(); }, 350);
+            }
+            var err = document.getElementById('flash-error');
+            if (err) {
+                err.classList.remove('show');
+                setTimeout(function(){ err.remove(); }, 350);
+            }
+        }, 5000);
+    </script>
+}

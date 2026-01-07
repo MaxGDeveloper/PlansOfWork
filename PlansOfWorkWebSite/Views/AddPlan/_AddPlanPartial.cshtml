@@ -5,6 +5,9 @@
 <form asp-controller="AddPlan" asp-action="CreatePlan" method="post">
     @Html.AntiForgeryToken()
     <div class="d-flex flex-column gap-3">
+        <!-- ID работника -->
+        <input asp-for="WorkerId" type="hidden" />
+
         <!-- ФИО -->
         <div class="form-group">
             <label asp-for="WorkerFio"></label>

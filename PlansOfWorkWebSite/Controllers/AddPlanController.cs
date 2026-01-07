@@ -36,6 +36,11 @@ public class AddPlanController : Controller
             }
         };
 
+        if (TempData["ErrorMessage"] != null)
+        {
+            model.PlanError = TempData["ErrorMessage"]?.ToString();
+        }
+
         return View("CreatePlan", model);
     }
 
@@ -43,28 +48,43 @@ public class AddPlanController : Controller
     [ValidateAntiForgeryToken]
     public async Task<ActionResult> CreatePlan(AddPlanModel model)
     {
-        Claim? userIdClaim = ClaimsPrincipal.Current?.FindFirst("UserId");
+        Claim? userIdClaim = User?.FindFirst("UserId");
 
-        if (userIdClaim != null)
+        if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int managerId))
         {
-            int managerId = int.Parse(userIdClaim.Value);
+            // безопасное поведение: положим ошибку в TempData и перенаправим
+            TempData["ErrorMessage"] = "Не удалось определить текущего пользователя. Пожалуйста, авторизуйтесь снова.";
 
+            return RedirectToAction("Index", "Home");
+        }
+
+        try
+        {
             string resultAddTask = await CreateTaskForWorker(model.WorkerId, managerId, model.Title!, model.Description, model.Month!);
-        }
-        else
-        {
-            AddPlanViewModel viewModel = new()
+
+            bool success = string.Equals(resultAddTask, "Пункт плана создан", StringComparison.OrdinalIgnoreCase);
+
+            if (success)
             {
-                PlanModel = model,
-                PlanError = "Ошибка при получении данных менеджера. Повторите авторизацию"
-            };
-
-            return View("CreatePlan", viewModel);
+                TempData["SuccessMessage"] = "Пункт плана успешно создан.";
+                return RedirectToAction("Index", "Home");
+            }
+            else
+            {
+                // Если API вернул ошибку — положим текст ошибки в TempData и перенаправим или вернём на форму
+                TempData["ErrorMessage"] = !string.IsNullOrEmpty(resultAddTask)
+                    ? $"Ошибка при создании плана: {resultAddTask}"
+                    : "Не удалось создать пункт плана. Попробуйте ещё раз.";
+                
+                return RedirectToAction("CreateForWorker", new { id = model.WorkerId });
+            }
         }
+        catch (Exception error)
+        {
+            TempData["ErrorMessage"] = $"Произошла непредвиденная ошибка при создании плана: {error.Message}";
 
-        
-
-        return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Home");
+        }
     }
 
     private async Task<WorkerDto?> GetWorkerInfoAsync(int id)
@@ -95,16 +115,16 @@ public class AddPlanController : Controller
             + "workerId=" + workerId
             + "&managerId=" + managerId
             + "&taskTitle=" + Uri.EscapeDataString(taskTitle)
-            + "&taskDescription" + Uri.EscapeDataString(taskDescription)
-            + "&executionMonth" + Uri.EscapeDataString(executionMonth);
+            + "&taskDescription=" + Uri.EscapeDataString(taskDescription ?? string.Empty)
+            + "&executionMonth=" + Uri.EscapeDataString(executionMonth);
 
             HttpResponseMessage response = await client.PostAsync(url, null);
 
             return await response.Content.ReadAsStringAsync();
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            return string.Empty;
+            return error.Message;
         }
     }
 }
