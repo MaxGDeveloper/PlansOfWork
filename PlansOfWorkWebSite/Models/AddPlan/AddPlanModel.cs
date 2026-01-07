@@ -4,6 +4,8 @@ using System.ComponentModel.DataAnnotations;
 
 public class AddPlanModel
 {
+    public int WorkerId { get; set; }
+
     [Required(ErrorMessage = "ФИО сотрудника обязательно для заполнения")]
     [Display(Name = "ФИО сотрудника")]
     public string? WorkerFio { get; set; }

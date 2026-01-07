@@ -71,9 +71,9 @@ public class AccountController : Controller
             return View("Index", viewModel);
         }
 
-        // 🔐 Claims
         List<Claim> claims = new()
         {
+            new Claim("UserId", worker.RnWorker.ToString()),
             new(ClaimTypes.NameIdentifier, worker.LoginWorker),
             new(ClaimTypes.Name, worker.FioWorker),
             new(ClaimTypes.Email, worker.Email)

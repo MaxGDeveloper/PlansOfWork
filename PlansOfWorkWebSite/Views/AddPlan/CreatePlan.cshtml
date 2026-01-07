@@ -13,6 +13,10 @@
 
     <div class="add-plan-card">
         @await Html.PartialAsync("_AddPlanPartial", Model.PlanModel)
+        @if (!string.IsNullOrEmpty(Model.PlanError))
+        {
+            <div class="alert alert-danger mt-2">@Model.PlanError</div>
+        }
     </div>
 </div>
 
