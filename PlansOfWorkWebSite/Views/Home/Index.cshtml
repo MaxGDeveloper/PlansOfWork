@@ -83,19 +83,45 @@
                 </div>
             }
         </div>
-        <div class="container mt-3">
+        <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
             @if (TempData["SuccessMessage"] != null)
             {
-                <div class="alert alert-success alert-dismissible fade show" role="alert" id="flash-success">
-                    @TempData["SuccessMessage"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <div class="toast text-bg-success border-0"
+                     role="alert"
+                     aria-live="assertive"
+                     aria-atomic="true"
+                     data-bs-autohide="true"
+                     data-bs-delay="4000">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi bi-check-circle me-2"></i>
+                            @TempData["SuccessMessage"]
+                        </div>
+                        <button type="button"
+                                class="btn-close btn-close-white me-2 m-auto"
+                                data-bs-dismiss="toast"
+                                aria-label="Close"></button>
+                    </div>
                 </div>
             }
             else if (TempData["ErrorMessage"] != null)
             {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert" id="flash-error">
-                    @TempData["ErrorMessage"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <div class="toast text-bg-danger border-0"
+                     role="alert"
+                     aria-live="assertive"
+                     aria-atomic="true"
+                     data-bs-autohide="true"
+                     data-bs-delay="6000">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            @TempData["ErrorMessage"]
+                        </div>
+                        <button type="button"
+                                class="btn-close btn-close-white me-2 m-auto"
+                                data-bs-dismiss="toast"
+                                aria-label="Close"></button>
+                    </div>
                 </div>
             }
         </div>
@@ -104,17 +130,12 @@
 
 @section Scripts {
     <script>
-        setTimeout(function(){
-            var msg = document.getElementById('flash-success');
-            if (msg) {
-                msg.classList.remove('show');
-                setTimeout(function(){ msg.remove(); }, 350);
-            }
-            var err = document.getElementById('flash-error');
-            if (err) {
-                err.classList.remove('show');
-                setTimeout(function(){ err.remove(); }, 350);
-            }
-        }, 5000);
+        document.addEventListener("DOMContentLoaded", function () {
+            const toastElList = document.querySelectorAll('.toast');
+            toastElList.forEach(function (toastEl) {
+                const toast = new bootstrap.Toast(toastEl);
+                toast.show();
+            });
+        });
     </script>
 }
