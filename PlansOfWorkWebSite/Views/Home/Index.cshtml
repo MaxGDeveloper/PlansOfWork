@@ -135,46 +135,98 @@
 
         <div class="mycustom-card">
             <h5 class="mb-2 text-center">Информация по планам работ</h5>
-            <h5 class="mt-2">Активные задачи на @DateTime.Now.ToString("MMMM"):</h5>
-            @if (Model.WorkerActiveTaskList == null || !string.IsNullOrEmpty(Model.ErrorText))
-            {
-                <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
-                    <i class="bi bi-exclamation-triangle"></i>
-                    <p class="m-0">Планов на текущий месяц нет, или произошла ошибка при загрузке.</p>
+
+            <div class="plans-inner">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="m-0">Активные задачи на @DateTime.Now.ToString("MMMM"):</h6>
+
+                    <div class="small text-muted">
+                        <span class="me-2"><i class="bi bi-bookmark-fill"></i> Всего: <strong>@(Model.WorkerActiveTaskList?.Count ?? 0)</strong></span>
+                        @* можно добавить: срочные, просроченные и т.п. *@
+                    </div>
                 </div>
-            }
-            else
-            {
-                <div class="d-flex flex-column gap-2">
-                    @foreach (var item in Model.WorkerActiveTaskList)
-                    {
-                        <div class="d-flex gap-1" style="margin-left: 6px">
-                            <i class="bi bi-bookmark-check"></i>
-                            <span>@item.TaskTitle</span>
-                            <span>Коэффициент выполнения: @item.CompletionRate</span>
+
+                @if (Model.WorkerActiveTaskList == null || !string.IsNullOrEmpty(Model.ErrorText) || !Model.WorkerActiveTaskList.Any())
+                {
+                    <div class="empty-state p-3 rounded-2">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="fs-3 text-warning"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                            <div>
+                                <div class="fw-600 mb-1">Планов на текущий месяц нет</div>
+                                <div class="text-muted">Возможно, у вас пока нет задач на @DateTime.Now.ToString("MMMM") или произошла ошибка при загрузке.</div>
+                            </div>
                         </div>
-                    }
+                    </div>
+                }
+                else
+                {
+                    <ul class="list-group tasks-list mb-3">
+                        @foreach (var item in Model.WorkerActiveTaskList)
+                        {
+                            // безопасно получить численный коэффициент (может быть 0..1 или 0..100)
+                            double rate = 0;
+                            try { rate = Convert.ToDouble(item.CompletionRate); } catch { rate = 0; }
+                            double percent = rate <= 1 ? rate * 100 : rate;
+                            int p = Math.Max(0, Math.Min(100, (int)Math.Round(percent)));
+                            string title = item.TaskTitle ?? "(без названия)";
+
+
+                            <li class="list-group-item task-item d-flex flex-column gap-2">
+                                <div class="d-flex align-items-center justify-content-between gap-3">
+                                    <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                                        <div class="icon-circle text-success flex-shrink-0">
+                                            <i class="bi bi-bookmark-check"></i>
+                                        </div>
+
+                                        <div class="min-w-0">
+                                            <div class="task-title" title="@title" data-bs-toggle="tooltip" data-bs-placement="top">
+                                                @title
+                                            </div>
+                                            <div class="task-meta small text-muted">
+                                                Коэффициент выполнения: <strong>@item.CompletionRate</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="task-actions d-flex gap-2 align-items-center">
+                                        <a asp-controller="WorkerPlans" asp-action="Index" class="btn btn-sm btn-outline-primary" title="Открыть планы">
+                                            <i class="bi bi-list-check"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="task-progress">
+                                    <div class="progress" style="height:8px; border-radius:6px; overflow:hidden;">
+                                        <div class="progress-bar" role="progressbar" style="width:@p%"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-between small text-muted mt-1">
+                                        <span>@p% выполнено</span>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <div class="d-flex gap-2 flex-wrap mt-2">
+                    <a asp-controller="WorkerPlans" asp-action="Fill" class="btn btn-primary">
+                        Заполнить планы
+                    </a>
+                    <a asp-controller="WorkerPlans" asp-action="Index" class="btn btn-outline-primary">
+                        Все задачи
+                    </a>
                 </div>
-            }
-            <div class="d-flex gap-2 flex-wrap mt-2">
-                <a asp-controller="WorkerPlans" asp-action="Fill" class="btn btn-primary">
-                    Заполнить планы
-                </a>
-                <a asp-controller="WorkerPlans" asp-action="Index" class="btn btn-outline-primary">
-                    Все задачи
-                </a>
+
+                <div class="help-list mt-2">
+                    <hr />
+                    <h6 class="mb-2">Если вы впервые здесь</h6>
+                    <ul class="mb-0">
+                        <li>Нажмите «Заполнить планы», чтобы добавить свои пункты</li>
+                        <li>Или выберите «Мои планы», чтобы просмотреть уже добавленные и отметить выполненные</li>
+                    </ul>
+                </div>
             </div>
 
-
-            <hr />
-
-            <div>
-                <h6>Если вы впервые здесь</h6>
-                <ul>
-                    <li>Нажмите «Заполнить планы», чтобы добавить свои пункты</li>
-                    <li>Или выберите «Мои планы», чтобы просмотреть уже добавленные и отметить выполненные</li>
-                </ul>
-            </div>
         </div>
     }
 </div>

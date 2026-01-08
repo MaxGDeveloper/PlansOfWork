@@ -8,5 +8,7 @@ public class HomeViewModel
 
     public List<WorkerTaskDto>? WorkerActiveTaskList { get; set; }
 
+    public int CountHoursInCurrentMonth { get; set; } = 0;
+
     public string? ErrorText { get; set; } = string.Empty;
 }

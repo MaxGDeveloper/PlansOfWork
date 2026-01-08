@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using PlansOfWorkWebSite.Models;
 using PlansOfWorkWebSite.Models.DTOs;
 using PlansOfWorkWebSite.Models.Home;
+using PlansOfWorkWebSite.Utils;
 using System.Diagnostics;
 using System.Security.Claims;
 
@@ -57,6 +58,8 @@ public class HomeController : Controller
                 authResponse = await client.GetAsync($"activetasks?workerId={workerId}");
 
                 viewModel.WorkerActiveTaskList = await authResponse.Content.ReadFromJsonAsync<List<WorkerTaskDto>>();
+
+                viewModel.CountHoursInCurrentMonth = WorkingHoursCalculator.CalculateWorkingHours();
             }
             catch (Exception ex)
             {
