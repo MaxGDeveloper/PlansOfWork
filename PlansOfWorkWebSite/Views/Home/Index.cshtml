@@ -142,24 +142,30 @@
 
                     <div class="small text-muted">
                         <span class="me-2"><i class="bi bi-bookmark-fill"></i> Всего: <strong>@(Model.WorkerActiveTaskList?.Count ?? 0)</strong></span>
-                        @* можно добавить: срочные, просроченные и т.п. *@
                     </div>
                 </div>
 
                 @if (Model.WorkerActiveTaskList == null || !string.IsNullOrEmpty(Model.ErrorText) || !Model.WorkerActiveTaskList.Any())
                 {
-                    <div class="empty-state p-3 rounded-2">
-                        <div class="d-flex align-items-start gap-3">
-                            <div class="fs-3 text-warning"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                    <div class="alert alert-secondary d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        @if (!string.IsNullOrEmpty(Model.ErrorText))
+                        {
                             <div>
-                                <div class="fw-600 mb-1">Планов на текущий месяц нет</div>
-                                <div class="text-muted">Возможно, у вас пока нет задач на @DateTime.Now.ToString("MMMM") или произошла ошибка при загрузке.</div>
+                                Проиизошла ошибка: @Model.ErrorText
                             </div>
-                        </div>
+                        }
+                        else
+                        {
+                            <div>
+                                Планов на текущий месяц нет.
+                            </div>
+                        }
                     </div>
                 }
                 else
                 {
+                    <p>Кол-во часов в месяце: @Model.CountHoursInCurrentMonth</p>
                     <ul class="list-group tasks-list d-flex flex-column gap-3">
                         @foreach (var item in Model.WorkerActiveTaskList)
                         {
@@ -170,9 +176,8 @@
                             int p = Math.Max(0, Math.Min(100, (int)Math.Round(percent)));
                             string title = item.TaskTitle ?? "(без названия)";
 
-
                             <li class="list-group-item task-item d-flex flex-column gap-2">
-                                <div class="d-flex align-items-center justify-content-between gap-3">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                                     <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
                                         <div class="icon-circle text-success flex-shrink-0">
                                             <i class="bi bi-bookmark-check"></i>
@@ -189,8 +194,8 @@
                                     </div>
 
                                     <div class="task-actions d-flex gap-2 align-items-center">
-                                        <a asp-controller="WorkerPlans" asp-action="Index" class="btn btn-sm btn-outline-primary" title="Открыть планы">
-                                            <i class="bi bi-list-check"></i>
+                                        <a asp-controller="WorkerPlans" asp-action="Index" class="btn btn-sm btn-outline-primary @(item.CompletionRate > 0 ? "disabled" : string.Empty)" title="Проставить коэффициент" data-bs-toggle="tooltip" data-bs-placement="top">
+                                            <i class="bi bi-pencil-square"></i>
                                         </a>
                                     </div>
                                 </div>
@@ -226,7 +231,6 @@
                     </ul>
                 </div>
             </div>
-
         </div>
     }
 </div>
@@ -236,13 +240,6 @@
     /* === Внутренние стили блока (не меняют .mycustom-card) === */
     .plans-inner {
         margin-top: 6px;
-    }
-
-    .empty-state {
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        border-radius: 10px;
-        padding: 14px;
     }
 
     .tasks-list {
@@ -275,10 +272,6 @@
     .task-title {
         font-weight: 600;
         font-size: 14px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 46ch;
     }
 
     /* мета строка */
