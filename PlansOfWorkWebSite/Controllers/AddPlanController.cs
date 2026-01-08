@@ -36,9 +36,9 @@ public class AddPlanController : Controller
             }
         };
 
-        if (TempData["ErrorMessage"] != null)
+        if (TempData["CreatePlanErrorMessage"] != null)
         {
-            model.PlanError = TempData["ErrorMessage"]?.ToString();
+            model.PlanError = TempData["CreatePlanErrorMessage"]?.ToString();
         }
 
         return View("CreatePlan", model);
@@ -53,7 +53,7 @@ public class AddPlanController : Controller
         if (managerIdClaim == null || !int.TryParse(managerIdClaim.Value, out int managerId))
         {
             // безопасное поведение: положим ошибку в TempData и перенаправим
-            TempData["ErrorMessage"] = "Не удалось определить менеджера. Пожалуйста, авторизуйтесь снова.";
+            TempData["CreatePlanErrorMessage"] = "Не удалось определить менеджера. Пожалуйста, авторизуйтесь снова.";
 
             return RedirectToAction("Index", "Home");
         }
@@ -66,13 +66,13 @@ public class AddPlanController : Controller
 
             if (success)
             {
-                TempData["SuccessMessage"] = "Пункт плана успешно создан.";
+                TempData["CreatePlanSuccessMessage"] = "Пункт плана успешно создан.";
                 return RedirectToAction("Index", "Home");
             }
             else
             {
                 // Если API вернул ошибку — положим текст ошибки в TempData и перенаправим или вернём на форму
-                TempData["ErrorMessage"] = !string.IsNullOrEmpty(resultAddTask)
+                TempData["CreatePlanErrorMessage"] = !string.IsNullOrEmpty(resultAddTask)
                     ? $"Ошибка при создании плана: {resultAddTask}"
                     : "Не удалось создать пункт плана. Попробуйте ещё раз.";
                 
@@ -81,7 +81,7 @@ public class AddPlanController : Controller
         }
         catch (Exception error)
         {
-            TempData["ErrorMessage"] = $"Произошла непредвиденная ошибка при создании плана: {error.Message}";
+            TempData["CreatePlanErrorMessage"] = $"Произошла непредвиденная ошибка при создании плана: {error.Message}";
 
             return RedirectToAction("Index", "Home");
         }

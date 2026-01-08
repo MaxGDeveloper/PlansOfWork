@@ -38,7 +38,7 @@
             {
                 <div class="empty-state">
                     <h5>Подчинённые не найдены</h5>
-                    <p>Работников нет, или произошла ошибка при загрузке. Проверьте сеть или настройки пользователей.</p>
+                    <p>Работников нет, или произошла ошибка при загрузке. Проверьте сеть.</p>
                 </div>
             }
             else
@@ -84,7 +84,7 @@
             }
         </div>
         <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3">
-            @if (TempData["SuccessMessage"] != null)
+            @if (TempData["CreatePlanSuccessMessage"] != null)
             {
                 <div class="toast text-bg-success border-0"
                      role="alert"
@@ -95,7 +95,7 @@
                     <div class="d-flex">
                         <div class="toast-body">
                             <i class="bi bi-check-circle me-2"></i>
-                            @TempData["SuccessMessage"]
+                            @TempData["CreatePlanSuccessMessage"]
                         </div>
                         <button type="button"
                                 class="btn-close btn-close-white me-2 m-auto"
@@ -104,7 +104,7 @@
                     </div>
                 </div>
             }
-            else if (TempData["ErrorMessage"] != null)
+            else if (TempData["CreatePlanErrorMessage"] != null)
             {
                 <div class="toast text-bg-danger border-0"
                      role="alert"
@@ -115,7 +115,7 @@
                     <div class="d-flex">
                         <div class="toast-body">
                             <i class="bi bi-exclamation-triangle me-2"></i>
-                            @TempData["ErrorMessage"]
+                            @TempData["CreatePlanErrorMessage"]
                         </div>
                         <button type="button"
                                 class="btn-close btn-close-white me-2 m-auto"
@@ -134,42 +134,37 @@
         </div>
 
         <div class="mycustom-card">
-            <div class="worker-dashboard">
-                <div class="dash-left">
-                    <h5 class="mb-2">Ваши текущие задания</h5>
-
-                    @* Если у тебя есть данные по количеству/строкам — подставь сюда реальные счётчики.
-                       Пока выводим подсказки и CTA. *@
-                    <p class="text-muted">Здесь будут показаны активные планы, срочные задачи и статус их выполнения.</p>
-
-                    <div class="d-flex gap-2 flex-wrap mt-2">
-                        @* Основной CTA — переход на страницу заполнения/просмотра планов пользователя.
-                           Если у тебя есть контроллер WorkerPlans с действием Fill или Index — ссылка будет с id.
-                           Если claim UserId отсутствует — переходим на общий индекс (пусть контроллер сам определит текущего пользователя). *@
-
-                        <a asp-controller="WorkerPlans" asp-action="Fill" class="btn btn-primary">
-                            Заполнить планы
-                        </a>
-
-                        <a asp-controller="WorkerPlans" asp-action="Index" class="btn btn-outline-primary">
-                            Мои планы
-                        </a>
-
-                    </div>
+            <h5 class="mb-2 text-center">Информация по планам работ</h5>
+            <h5 class="mt-2">Активные задачи на @DateTime.Now.ToString("MMMM"):</h5>
+            @if (Model.WorkerActiveTaskList == null || !string.IsNullOrEmpty(Model.ErrorText))
+            {
+                <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <p class="m-0">Планов на текущий месяц нет, или произошла ошибка при загрузке.</p>
                 </div>
-
-                <div class="dash-cta">
-                    @* Простейшие статусы (подставь реальные данные из модели, если будут) *@
-                    <div class="stat-pill">
-                        <div class="stat-title small text-muted">Активных задач</div>
-                        <div class="stat-value h4 mb-0">—</div>
-                    </div>
-                    <div class="stat-pill">
-                        <div class="stat-title small text-muted">Невыполнено</div>
-                        <div class="stat-value h4 mb-0">—</div>
-                    </div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var item in Model.WorkerActiveTaskList)
+                    {
+                        <div class="d-flex gap-1" style="margin-left: 6px">
+                            <i class="bi bi-bookmark-check"></i>
+                            <span>@item.TaskTitle</span>
+                            <span>Коэффициент выполнения: @item.CompletionRate</span>
+                        </div>
+                    }
                 </div>
+            }
+            <div class="d-flex gap-2 flex-wrap mt-2">
+                <a asp-controller="WorkerPlans" asp-action="Fill" class="btn btn-primary">
+                    Заполнить планы
+                </a>
+                <a asp-controller="WorkerPlans" asp-action="Index" class="btn btn-outline-primary">
+                    Все задачи
+                </a>
             </div>
+
 
             <hr />
 
