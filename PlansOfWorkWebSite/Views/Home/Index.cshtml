@@ -160,7 +160,7 @@
                 }
                 else
                 {
-                    <ul class="list-group tasks-list mb-3">
+                    <ul class="list-group tasks-list d-flex flex-column gap-3">
                         @foreach (var item in Model.WorkerActiveTaskList)
                         {
                             // безопасно получить численный коэффициент (может быть 0..1 или 0..100)
@@ -231,6 +231,89 @@
     }
 </div>
 
+
+<style>
+    /* === Внутренние стили блока (не меняют .mycustom-card) === */
+    .plans-inner {
+        margin-top: 6px;
+    }
+
+    .empty-state {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 10px;
+        padding: 14px;
+    }
+
+    .tasks-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .task-item {
+        border-radius: 10px;
+        border: 1px solid rgba(15, 23, 42, 0.04);
+        padding: 12px;
+        background: white;
+    }
+
+    /* иконка слева */
+    .icon-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(34,197,94,0.08);
+        color: #16a34a;
+        font-size: 18px;
+    }
+
+    /* заголовок задачи: обрезаем и показываем тултип */
+    .task-title {
+        font-weight: 600;
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 46ch;
+    }
+
+    /* мета строка */
+    .task-meta {
+        margin-top: 2px;
+    }
+
+    /* прогресс */
+    .task-progress .progress {
+        background: #f3f4f6;
+    }
+
+    .task-progress .progress-bar {
+        background: linear-gradient(90deg, #10b981, #059669);
+    }
+
+    /* кнопки справа */
+    .task-actions .btn {
+        min-width: 38px;
+        padding: 6px 8px;
+    }
+
+    /* мелкие стилистические правки */
+    .plans-inner hr {
+        margin: 16px 0;
+    }
+
+    .help-list ul {
+        padding-left: 18px;
+        margin: 0;
+    }
+
+</style>
+
+
 @section Scripts {
     <script>
         document.addEventListener("DOMContentLoaded", function () {
@@ -238,6 +321,13 @@
             toastElList.forEach(function (toastEl) {
                 const toast = new bootstrap.Toast(toastEl);
                 toast.show();
+            });
+        });
+
+            document.addEventListener('DOMContentLoaded', function () {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.forEach(function (el) {
+                new bootstrap.Tooltip(el);
             });
         });
     </script>
