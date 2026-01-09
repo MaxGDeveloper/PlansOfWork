@@ -184,17 +184,27 @@
                                     </div>
 
                                     <div class="min-w-0">
-                                        <div class="task-title">
-                                            @title
-                                        </div>
-                                        <div class="small text-muted mt-1">
-                                            Коэффициент выполнения: <strong>@item.CompletionRate</strong>
+                                        <!-- Заголовок задачи -->
+                                        <h5 class="task-title mb-2 fw-semibold">
+                                            @item.TaskTitle
+                                        </h5>
+
+                                        <!-- Дополнительная информация -->
+                                        <div class="small text-muted">
+                                            <ul class="list-unstyled mb-0">
+                                                <li class="mb-1">
+                                                    Коэффициент выполнения:
+                                                    <strong>@item.CompletionRate</strong>
+                                                </li>
+                                                <li>
+                                                    Кол-во заполненных часов:
+                                                    <strong>@item.CountFilledHoursForTask</strong>
+                                                </li>
+                                            </ul>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-
-
                             <div class="progress">
                                 <div class="progress-bar" role="progressbar" style="width:@p%"></div>
                             </div>
@@ -256,7 +266,6 @@
                                                 </div>
                                             }
                                             <div>
-                                                <hr />
                                                 <p id="globalValidation" class="text-danger m-0 visually-hidden"></p>
                                             </div>
                                         </div>
@@ -326,60 +335,57 @@
                 });
             });
 
-                    saveBtn.addEventListener('click', async () => {
-            if (!validateAll()) return;
+            saveBtn.addEventListener('click', async () => {
+                if (!validateAll()) return;
 
-            const payload = [];
-            document.querySelectorAll('.task-row').forEach(row => {
-                payload.push({
-                    RnTask: parseInt(row.dataset.rntask, 10),
-                    CompletionRate: parseFloat(
-                        row.querySelector('.numeric-input').value.replace(',', '.')
-                    ) || 0
-                });
-            });
-
-            const token = document.querySelector(
-                '#coeffForm input[name="__RequestVerificationToken"]'
-            )?.value;
-
-            try {
-                saveBtn.disabled = true;
-                saveBtn.textContent = 'Сохраняю...';
-
-                const resp = await fetch('@Url.Action("SaveCompletionRates", "Home")', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'RequestVerificationToken': token
-                    },
-                    body: JSON.stringify(payload)
+                const payload = [];
+                document.querySelectorAll('.task-row').forEach(row => {
+                    payload.push({
+                        RnTask: parseInt(row.dataset.rntask, 10),
+                        CompletionRate: parseFloat(
+                            row.querySelector('.numeric-input').value.replace(',', '.')
+                        ) || 0
+                    });
                 });
 
-                if (!resp.ok) {
-                    const txt = await resp.text();
-                    showGlobalError('Ошибка сервера: ' + resp.status + ' ' + txt);
-                    return;
+                const token = document.querySelector(
+                    '#coeffForm input[name="__RequestVerificationToken"]'
+                )?.value;
+
+                try {
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = 'Сохраняю...';
+
+                    const resp = await fetch('@Url.Action("SaveCompletionRates", "Home")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!resp.ok) {
+                        const txt = await resp.text();
+                        showGlobalError('Ошибка сервера: ' + resp.status + ' ' + txt);
+                        return;
+                    }
+
+                    // закрываем модалку
+                    const modalEl = document.getElementById('modalWindow');
+                    const modalObj = bootstrap.Modal.getInstance(modalEl);
+                    if (modalObj) modalObj.hide();
+
+                    // ГЛАВНОЕ — перезагрузка страницы
+                    window.location.reload();
+
+                } catch (err) {
+                    showGlobalError('Ошибка при сохранении: ' + (err.message || err));
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Сохранить';
                 }
-
-                // ✅ закрываем модалку
-                const modalEl = document.getElementById('modalWindow');
-                const modalObj = bootstrap.Modal.getInstance(modalEl);
-                if (modalObj) modalObj.hide();
-
-                // ✅ ГЛАВНОЕ — перезагрузка страницы
-                window.location.reload();
-
-                // или так:
-                // window.location.href = '@Url.Action("Index", "Home")';
-
-            } catch (err) {
-                showGlobalError('Ошибка при сохранении: ' + (err.message || err));
-            } finally {
-                saveBtn.disabled = false;
-                saveBtn.textContent = 'Сохранить';
-            }
-        });
+            });
 
             // --- вспомогательные функции ---
 

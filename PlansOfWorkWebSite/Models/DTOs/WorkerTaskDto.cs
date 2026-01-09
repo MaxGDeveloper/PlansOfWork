@@ -15,6 +15,8 @@ public class WorkerTaskDto
     public double CompletionRate { get; set; } = 0;
 
     public DateTime CreateDate { get; set; }
+
+    public double CountFilledHoursForTask { get; set; }
 }
 
 public enum EmployeeTaskStatus
