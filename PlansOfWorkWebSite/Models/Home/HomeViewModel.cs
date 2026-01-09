@@ -1,4 +1,5 @@
 ﻿using PlansOfWorkWebSite.Models.DTOs;
+using System.Security.Claims;
 
 namespace PlansOfWorkWebSite.Models.Home;
 
@@ -13,4 +14,6 @@ public class HomeViewModel
     public int CountHoursInCurrentMonth { get; set; } = 0;
 
     public string? ErrorText { get; set; } = string.Empty;
+
+    public int workerId { get; set; } = 0;
 }

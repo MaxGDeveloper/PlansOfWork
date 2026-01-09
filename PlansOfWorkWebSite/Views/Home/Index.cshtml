@@ -176,7 +176,7 @@
 
                                     <div class="min-w-0">
                                         <!-- Заголовок задачи -->
-                                        <h5 class="task-title mb-2 fw-semibold text-truncate" title="@item.TaskTitle">
+                                        <h5 class="task-title" title="@item.TaskTitle">
                                             @item.TaskTitle
                                         </h5>
 
@@ -225,7 +225,7 @@
                 </ul>
 
                 <div class="d-flex gap-2 flex-wrap mt-2 custom-buttons">
-                    <a asp-controller="WorkerPlans" asp-action="Fill" class="btn btn-primary">
+                    <a asp-controller="CompletionPlans" asp-action="FillPlans" asp-route-id="@Model.workerId" class="btn btn-primary">
                         Заполнить планы
                     </a>
                     <button type="button"

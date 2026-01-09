@@ -61,6 +61,8 @@ public class HomeController : Controller
                 viewModel.CountHoursInCurrentMonth = WorkingHoursCalculator.CalculateWorkingHours();
 
                 viewModel.WorkerActiveTaskList = await authResponse.Content.ReadFromJsonAsync<List<WorkerTaskDto>>();
+
+                viewModel.workerId = workerId;
             }
             catch (Exception ex)
             {

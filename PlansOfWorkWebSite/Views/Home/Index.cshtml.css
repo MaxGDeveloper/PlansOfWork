@@ -141,8 +141,8 @@
 
 /* заголовок задачи: обрезаем и показываем тултип */
 .task-title {
-    font-weight: 600;
-    font-size: 14px;
+    font-weight: bold;
+    font-size: 15px;
 }
 
 @media (max-width: 640px) {
