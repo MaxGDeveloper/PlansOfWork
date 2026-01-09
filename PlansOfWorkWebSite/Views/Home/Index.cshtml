@@ -330,7 +330,7 @@
                     const v = sanitizeNumber(range.value);
                     num.value = v.toFixed(2);
                     updateHoursDisplay(v, hoursDisplay);
-                    validateAll(); // live validation
+                    validateAll(); // Валидация в реальном времени
                 });
 
                 num.addEventListener('input', () => {
@@ -342,7 +342,7 @@
                     num.value = (Math.round(v * 100) / 100).toFixed(2);
                     range.value = num.value;
                     updateHoursDisplay(parseFloat(num.value), hoursDisplay);
-                    validateAll(); // live validation
+                    validateAll(); // Валидация в реальном времени
                 });
             });
 
@@ -473,7 +473,6 @@
                 hideGlobalError();
                 return true;
             }
-
 
             // начальная валидация (чтобы при открытии модалки сразу показать ошибки, если они есть)
             validateAll();
