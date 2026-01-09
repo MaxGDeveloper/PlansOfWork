@@ -128,9 +128,7 @@ public class HomeController : Controller
 
         if (successUpdate == models.Count())
         {
-            HomeViewModel resultViewModel = await BuildHomeViewModelAsync();
-
-            return Ok(resultViewModel);
+            return Ok();
         }
         else
         {
@@ -144,44 +142,5 @@ public class HomeController : Controller
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-    }
-
-    private async Task<HomeViewModel> BuildHomeViewModelAsync()
-    {
-        var viewModel = new HomeViewModel();
-
-        var client = _httpClientFactory.CreateClient("Api");
-
-        try
-        {
-            var workerIdClaim = User?.FindFirst("UserId");
-            if (workerIdClaim == null || !int.TryParse(workerIdClaim.Value, out int workerId))
-            {
-                viewModel.ErrorText = "Ошибка получения ID пользователя. Пожалуйста, авторизуйтесь снова.";
-                return viewModel; // возвращаем VM с заполнённой ошибкой
-            }
-
-            var authResponse = await client.GetAsync($"activetasks?workerId={workerId}");
-
-            if (!authResponse.IsSuccessStatusCode)
-            {
-                // Можно прочитать тело ошибки для отладки/вывода
-                var body = await authResponse.Content.ReadAsStringAsync();
-                viewModel.ErrorText = $"Ошибка API: {(int)authResponse.StatusCode} {authResponse.ReasonPhrase} {body}";
-                return viewModel;
-            }
-
-            viewModel.WorkerActiveTaskList = await authResponse.Content.ReadFromJsonAsync<List<WorkerTaskDto>>();
-
-            viewModel.CountHoursInCurrentMonth = WorkingHoursCalculator.CalculateWorkingHours();
-        }
-        catch (Exception ex)
-        {
-            viewModel.ErrorText = "Ошибка при обращении к API: " + ex.Message;
-   
-            return viewModel;
-        }
-
-        return viewModel;
     }
 }

@@ -326,65 +326,60 @@
                 });
             });
 
-            saveBtn.addEventListener('click', async () => {
-                if (!validateAll()) return;
+                    saveBtn.addEventListener('click', async () => {
+            if (!validateAll()) return;
 
-                const payload = [];
-                document.querySelectorAll('.task-row').forEach(row => {
-                    const rntask = parseInt(row.dataset.rntask, 10);
-                    const coef = parseFloat(row.querySelector('.numeric-input').value) || 0;
-                    payload.push({ RnTask: rntask, CompletionRate: coef });
+            const payload = [];
+            document.querySelectorAll('.task-row').forEach(row => {
+                payload.push({
+                    RnTask: parseInt(row.dataset.rntask, 10),
+                    CompletionRate: parseFloat(
+                        row.querySelector('.numeric-input').value.replace(',', '.')
+                    ) || 0
+                });
+            });
+
+            const token = document.querySelector(
+                '#coeffForm input[name="__RequestVerificationToken"]'
+            )?.value;
+
+            try {
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Сохраняю...';
+
+                const resp = await fetch('@Url.Action("SaveCompletionRates", "Home")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify(payload)
                 });
 
-                const tokenInput = document.querySelector('#coeffForm input[name="__RequestVerificationToken"]');
-                const token = tokenInput ? tokenInput.value : '';
-
-                try {
-                    saveBtn.disabled = true;
-                    saveBtn.textContent = 'Сохраняю...';
-
-                    const resp = await fetch('@Url.Action("SaveCompletionRates", "Home")', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'RequestVerificationToken': token
-                        },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!resp.ok) {
-                        const txt = await resp.text();
-                        showGlobalError('Ошибка сервера: ' + resp.status + ' ' + txt);
-                        saveBtn.disabled = false;
-                        saveBtn.textContent = 'Сохранить';
-                        return;
-                    }
-
-                    const result = await resp.json(); // теперь это HomeViewModel (см. контроллер)
-
-                    // Обновляем основную вьюшку из result.workerActiveTaskList (camelCase, т.к. JSON)
-                    if (result && result.workerActiveTaskList) {
-                        result.workerActiveTaskList.forEach(item => {
-                            // item ожидается с полями rnTask/completionRate (в camelCase)
-                            const rn = item.rnTask ?? item.RnTask;
-                            const coef = item.completionRate ?? item.CompletionRate;
-                            const el = document.querySelector('.task-coef-display[data-rntask="' + rn + '"]');
-                            if (el) el.textContent = parseFloat(coef || 0).toFixed(2);
-                        });
-                    }
-
-                    // Скрываем модалку
-                    const modalEl = document.getElementById('modalWindow');
-                    const modalObj = bootstrap.Modal.getInstance(modalEl);
-                    if (modalObj) modalObj.hide();
-
-                } catch (err) {
-                    showGlobalError('Ошибка при сохранении: ' + (err.message || err));
-                } finally {
-                    saveBtn.disabled = false;
-                    saveBtn.textContent = 'Сохранить';
+                if (!resp.ok) {
+                    const txt = await resp.text();
+                    showGlobalError('Ошибка сервера: ' + resp.status + ' ' + txt);
+                    return;
                 }
-            });
+
+                // ✅ закрываем модалку
+                const modalEl = document.getElementById('modalWindow');
+                const modalObj = bootstrap.Modal.getInstance(modalEl);
+                if (modalObj) modalObj.hide();
+
+                // ✅ ГЛАВНОЕ — перезагрузка страницы
+                window.location.reload();
+
+                // или так:
+                // window.location.href = '@Url.Action("Index", "Home")';
+
+            } catch (err) {
+                showGlobalError('Ошибка при сохранении: ' + (err.message || err));
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Сохранить';
+            }
+        });
 
             // --- вспомогательные функции ---
 
