@@ -136,191 +136,118 @@
         <div class="mycustom-card">
             <h5 class="mb-2 text-center">Информация по планам работ</h5>
 
-            <div class="plans-inner">
-                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                    <h6 class="m-0">Активные задачи на @DateTime.Now.ToString("MMMM"):</h6>
 
-                    <div class="small text-muted">
-                        <span class="me-2"><i class="bi bi-bookmark-fill"></i> Всего: <strong>@(Model.WorkerActiveTaskList?.Count ?? 0)</strong></span>
-                    </div>
-                </div>
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h6 class="m-0">Активные задачи на @DateTime.Now.ToString("MMMM"):</h6>
 
-                @if (Model.WorkerActiveTaskList == null || !string.IsNullOrEmpty(Model.ErrorText) || !Model.WorkerActiveTaskList.Any())
-                {
-                    <div class="alert alert-secondary d-flex align-items-center gap-2" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill"></i>
-                        @if (!string.IsNullOrEmpty(Model.ErrorText))
-                        {
-                            <div>
-                                Проиизошла ошибка: @Model.ErrorText
-                            </div>
-                        }
-                        else
-                        {
-                            <div>
-                                Планов на текущий месяц нет.
-                            </div>
-                        }
-                    </div>
-                }
-                else
-                {
-                    <p>Кол-во часов в месяце: @Model.CountHoursInCurrentMonth</p>
-                    <ul class="list-group tasks-list d-flex flex-column gap-3">
-                        @foreach (var item in Model.WorkerActiveTaskList)
-                        {
-                            // безопасно получить численный коэффициент (может быть 0..1 или 0..100)
-                            double rate = 0;
-                            @* item.CompletionRate = 0.3; *@
-                            try { rate = Convert.ToDouble(item.CompletionRate); } catch { rate = 0; }
-                            double percent = rate <= 1 ? rate * 100 : rate;
-                            int p = Math.Max(0, Math.Min(100, (int)Math.Round(percent)));
-                            string title = item.TaskTitle ?? "(без названия)";
-
-                            <li class="list-group-item task-item d-flex flex-column gap-2">
-                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-                                    <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
-                                        <div class="icon-circle text-success flex-shrink-0">
-                                            <i class="bi bi-bookmark-check"></i>
-                                        </div>
-
-                                        <div class="min-w-0">
-                                            <div class="task-title">
-                                                @title
-                                            </div>
-                                            <div class="task-meta small text-muted">
-                                                Коэффициент выполнения: <strong>@item.CompletionRate</strong>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="task-progress">
-                                    <div class="progress" style="height:8px; border-radius:6px; overflow:hidden;">
-                                        <div class="progress-bar" role="progressbar" style="width:@p%"></div>
-                                    </div>
-                                    <div class="d-flex justify-content-between small text-muted mt-1">
-                                        <span>@p% выполнено</span>
-                                    </div>
-                                </div>
-                            </li>
-                        }
-                    </ul>
-                }
-
-                <div class="d-flex gap-2 flex-wrap mt-2">
-                    <a asp-controller="WorkerPlans" asp-action="Fill" class="btn btn-primary">
-                        Заполнить планы
-                    </a>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-pencil-square"></i>
-                            <p class="m-0">Коэффициент</p>
-                        </div>
-                    </button>
-
-                    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Настройка коэффициента выполнения</h5>
-                                </div>
-                                <div class="modal-body">
-                                    ...
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
-                                    <button type="button" class="btn btn-primary">Сохранить</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="help-list mt-2">
-                    <hr />
-                    <h6 class="mb-2">Если вы впервые здесь</h6>
-                    <ul class="mb-0">
-                        <li>Нажмите «Заполнить планы», чтобы добавить свои пункты</li>
-                        <li>Или выберите «Мои планы», чтобы просмотреть уже добавленные и отметить выполненные</li>
-                    </ul>
+                <div class="small text-muted">
+                    <span class="me-2"><i class="bi bi-bookmark-fill"></i> Всего: <strong>@(Model.WorkerActiveTaskList?.Count ?? 0)</strong></span>
                 </div>
             </div>
+
+            @if (Model.WorkerActiveTaskList == null || !string.IsNullOrEmpty(Model.ErrorText) || !Model.WorkerActiveTaskList.Any())
+            {
+                <div class="alert alert-secondary d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    @if (!string.IsNullOrEmpty(Model.ErrorText))
+                    {
+                        <div>
+                            Проиизошла ошибка: @Model.ErrorText
+                        </div>
+                    }
+                    else
+                    {
+                        <div>
+                            Планов на текущий месяц нет.
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p>Кол-во часов в месяце: @Model.CountHoursInCurrentMonth</p>
+                <ul class="list-group d-flex flex-column gap-3">
+                    @foreach (var item in Model.WorkerActiveTaskList)
+                    {
+                        // безопасно получить численный коэффициент (может быть 0..1 или 0..100)
+                        double rate = 0;
+                        item.CompletionRate = 0.3;
+                        try { rate = Convert.ToDouble(item.CompletionRate); } catch { rate = 0; }
+                        double percent = rate <= 1 ? rate * 100 : rate;
+                        int p = Math.Max(0, Math.Min(100, (int)Math.Round(percent)));
+                        string title = item.TaskTitle ?? "(без названия)";
+
+                        <li class="list-group-item task-item d-flex flex-column gap-2">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+                                    <div class="icon-circle text-success flex-shrink-0">
+                                        <i class="bi bi-bookmark-check"></i>
+                                    </div>
+
+                                    <div class="min-w-0">
+                                        <div class="task-title">
+                                            @title
+                                        </div>
+                                        <div class="small text-muted mt-1">
+                                            Коэффициент выполнения: <strong>@item.CompletionRate</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width:@p%"></div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted mt-1">
+                                <span>@p% выполнено</span>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <div class="d-flex gap-2 flex-wrap mt-2">
+                <a asp-controller="WorkerPlans" asp-action="Fill" class="btn btn-primary">
+                    Заполнить планы
+                </a>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-pencil-square"></i>
+                        <p class="m-0">Коэффициент</p>
+                    </div>
+                </button>
+
+                <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Настройка коэффициента выполнения</h5>
+                            </div>
+                            <div class="modal-body">
+                                ...
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                                <button type="button" class="btn btn-primary">Сохранить</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-2">
+                <hr />
+                <h6 class="mb-2">Если вы впервые здесь</h6>
+                <ul class="mb-0">
+                    <li>Нажмите «Заполнить планы», чтобы добавить свои пункты</li>
+                    <li>Или выберите «Мои планы», чтобы просмотреть уже добавленные и отметить выполненные</li>
+                </ul>
+            </div>
+
         </div>
     }
 </div>
-
-
-<style>
-    /* === Внутренние стили блока (не меняют .mycustom-card) === */
-    .plans-inner {
-        margin-top: 6px;
-    }
-
-    .tasks-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
-
-    .task-item {
-        border-radius: 10px;
-        border: 1px solid rgba(15, 23, 42, 0.04);
-        padding: 12px;
-        background: white;
-    }
-
-    /* иконка слева */
-    .icon-circle {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(34,197,94,0.08);
-        color: #16a34a;
-        font-size: 18px;
-    }
-
-    /* заголовок задачи: обрезаем и показываем тултип */
-    .task-title {
-        font-weight: 600;
-        font-size: 14px;
-    }
-
-    /* мета строка */
-    .task-meta {
-        margin-top: 2px;
-    }
-
-    /* прогресс */
-    .task-progress .progress {
-        background: #f3f4f6;
-    }
-
-    .task-progress .progress-bar {
-        background: linear-gradient(90deg, #10b981, #059669);
-    }
-
-    /* кнопки справа */
-    .task-actions .btn {
-        min-width: 38px;
-        padding: 6px 8px;
-    }
-
-    /* мелкие стилистические правки */
-    .plans-inner hr {
-        margin: 16px 0;
-    }
-
-    .help-list ul {
-        padding-left: 18px;
-        margin: 0;
-    }
-
-</style>
-
 
 @section Scripts {
     <script>
