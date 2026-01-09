@@ -1,0 +1,66 @@
+﻿.form-label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+}
+
+/* ===== Инпуты ===== */
+.form-control,
+.form-select {
+    border-radius: 8px;
+    font-size: 14px;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 120px;
+}
+
+/* readonly */
+.form-control[readonly] {
+    background-color: #f9fafb;
+    color: #374151;
+}
+
+/* ===== Ошибки ===== */
+.text-danger {
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.validation-summary-errors {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+}
+
+@media (max-width: 640px) {
+    .form-actions {
+        flex-direction: column-reverse;
+        gap: 8px;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

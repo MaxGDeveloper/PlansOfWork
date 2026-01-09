@@ -1,0 +1,11 @@
+﻿.dropdown-fullwidth .dropdown-menu {
+    width: 100%;
+    min-width: 100%;
+    left: 0;
+    right: 0;
+}
+
+.custom_nav-a {
+    color: black;
+    font-weight: 600;
+}
