@@ -73,6 +73,36 @@ public class HomeController : Controller
         return View();
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveCompletionRates([FromBody] List<TaskCompletedModel> models)
+    {
+        if (models == null || !models.Any())
+            return BadRequest("Пустой список.");
+
+        // Серверная валидация: все коэффициенты 0..1
+        if (models.Any(m => m.CompletionRate < 0M || m.CompletionRate > 1M))
+            return BadRequest("Коэффициенты должны быть в диапазоне 0..1.");
+
+        // Валидация: если > 1 элементов — нельзя иметь один ==1 и все остальные ==0
+        if (models.Count > 1)
+        {
+            var ones = models.Count(m => m.CompletionRate == 1M);
+            var zeros = models.Count(m => m.CompletionRate == 0M);
+            if (ones >= 1 && zeros == models.Count - ones)
+                return BadRequest("Нельзя назначать 1 одному пункту и 0 всем остальным.");
+        }
+
+        // Сохраняем в БД (пример, адаптируй под свою модель)
+        foreach (var m in models)
+        {
+            Console.WriteLine(m);
+        }
+
+        // Возвращаем обратно сохранённые модели (можно вернуть обновлённые значения с БД)
+        return Ok(models);
+    }
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

@@ -211,6 +211,7 @@
                 <a asp-controller="WorkerPlans" asp-action="Fill" class="btn btn-primary">
                     Заполнить планы
                 </a>
+                @* Вставь в своё представление. Предполагается, что Model.CountHoursInCurrentMonth доступен *@
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalWindow">
                     <div class="d-flex justify-content-center align-items-center gap-2">
                         <i class="bi bi-pencil-square"></i>
@@ -225,20 +226,24 @@
                                 <h5 class="modal-title">Настройка коэффициента выполнения</h5>
                             </div>
                             <div class="modal-body">
-                                <form asp-controller="Account" asp-action="Login" method="post">
+                                @* форма нужна только для токена antiforgery *@
+                                <form id="coeffForm" method="post" onsubmit="return false;">
                                     @Html.AntiForgeryToken()
-                                    <div class="d-flex flex-column gap-3">
+                                    <div class="d-flex flex-column gap-3" id="coeffRows" data-total-hours="@Model.CountHoursInCurrentMonth">
                                         @for (int idx = 0; idx < Model.WorkerActiveTaskList!.Count(); idx++)
                                         {
                                             WorkerTaskDto task = Model.WorkerActiveTaskList![idx];
-                                            <div class="d-flex flex-column gap-2 p-2 border rounded task-row" data-index="@idx">
+                                            <div class="d-flex flex-column gap-2 p-2 border rounded task-row" data-index="@idx" data-rntask="@task.RnTask">
                                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                                     <strong>@task.TaskTitle</strong>
                                                 </div>
+
                                                 <div>
-                                                    <label for="customRange" class="form-label m-0">Коэфициент выполнения</label>
-                                                    <input type="range" class="form-range" min="0" max="1" step="0.01" value="0" data-index="@idx" id="customRange">
+                                                    <label class="form-label m-0">Коэфициент выполнения</label>
+                                                    <input type="range" class="form-range coef-range" min="0" max="1" step="0.01"
+                                                           value="0" data-index="@idx" />
                                                 </div>
+
                                                 <div class="d-flex align-items-center gap-2">
                                                     <input type="number"
                                                            min="0"
@@ -248,21 +253,20 @@
                                                            class="form-control w-25 numeric-input"
                                                            data-index="@idx"
                                                            aria-label="completion-rate-@idx" />
-                                                    <p class="m-0">Кол-во часов в месяце: "{?}" из @Model.CountHoursInCurrentMonth</p>
+                                                    <p class="m-0 hours-text">Кол-во часов в месяце: <span class="hours-display">0.00</span> из @Model.CountHoursInCurrentMonth</p>
                                                 </div>
                                             </div>
                                         }
-
                                         <div>
                                             <hr />
-                                            <p class="text-danger m-0">Максимальное значение: 1</p>
+                                            <p id="globalValidation" class="text-danger m-0 visually-hidden"></p>
                                         </div>
                                     </div>
                                 </form>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
-                                <button type="button" class="btn btn-primary">Сохранить</button>
+                                <button type="button" id="saveCoefficientsBtn" class="btn btn-primary">Сохранить</button>
                             </div>
                         </div>
                     </div>
@@ -290,6 +294,177 @@
                 const toast = new bootstrap.Toast(toastEl);
                 toast.show();
             });
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const coeffRows = document.querySelectorAll('.task-row');
+            const totalHours = parseFloat(document.getElementById('coeffRows').dataset.totalHours) || 0;
+            const saveBtn = document.getElementById('saveCoefficientsBtn');
+            const globalValidation = document.getElementById('globalValidation');
+
+            // Инициализация каждой строки
+            coeffRows.forEach(row => {
+                const idx = row.dataset.index;
+                const range = row.querySelector('.coef-range');
+                const num = row.querySelector('.numeric-input');
+                const hoursDisplay = row.querySelector('.hours-display');
+
+                // Установка начального отображения часов
+                updateHoursDisplay(range.value, hoursDisplay);
+
+                // range -> number
+                range.addEventListener('input', () => {
+                    const v = sanitizeNumber(range.value);
+                    num.value = v.toFixed(2);
+                    updateHoursDisplay(v, hoursDisplay);
+                    validateAll();
+                });
+
+                // number -> range (также обрабатываем ввод с запятой)
+                num.addEventListener('input', () => {
+                    // заменить запятую на точку, если пользователь вводит с запятой
+                    num.value = num.value.replace(',', '.');
+                    let v = sanitizeNumber(num.value);
+                    // отпроцентовать в пределах 0..1
+                    num.value = v.toFixed(2);
+                    range.value = v.toFixed(2);
+                    updateHoursDisplay(v, hoursDisplay);
+                    validateAll();
+                });
+            });
+
+            // Сохранение: собрать модели и POST в контроллер
+            saveBtn.addEventListener('click', async () => {
+                if (!validateAll()) return; // если не валидно — не отправляем
+
+                const payload = [];
+                document.querySelectorAll('.task-row').forEach(row => {
+                    const rntask = parseInt(row.dataset.rntask, 10);
+                    const coef = parseFloat(row.querySelector('.numeric-input').value) || 0;
+                    payload.push({ RnTask: rntask, CompletionRate: coef });
+                });
+
+                // антифрод-токен
+                const tokenInput = document.querySelector('#coeffForm input[name="__RequestVerificationToken"]');
+                const token = tokenInput ? tokenInput.value : '';
+
+                try {
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = 'Сохраняю...';
+
+                    const resp = await fetch('@Url.Action("SaveCompletionRates", "Home")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!resp.ok) {
+                        const txt = await resp.text();
+                        showGlobalError('Ошибка сервера: ' + resp.status + ' ' + txt);
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = 'Сохранить';
+                        return;
+                    }
+
+                    const result = await resp.json(); // ожидаем возвращённый список моделей
+
+                    // Обновим видимую основную страницу — предполагаем, что там есть элементы
+                    // <span class="task-coef-display" data-rntask="123">0.00</span>
+                    result.forEach(item => {
+                        const el = document.querySelector('.task-coef-display[data-rntask="' + item.rnTask + '"]');
+                        if (el) {
+                            el.textContent = parseFloat(item.completionRate).toFixed(2);
+                        }
+                    });
+
+                    // Закрываем модалку (Bootstrap)
+                    const modalEl = document.getElementById('modalWindow');
+                    const modalObj = bootstrap.Modal.getInstance(modalEl);
+                    if (modalObj) modalObj.hide();
+
+                } catch (err) {
+                    showGlobalError('Ошибка при сохранении: ' + (err.message || err));
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Сохранить';
+                }
+            });
+
+            // --- вспомогательные функции ---
+
+            function updateHoursDisplay(coef, displayEl) {
+                const c = parseFloat(coef) || 0;
+                const hours = (c * totalHours);
+                displayEl.textContent = hours.toFixed(2);
+            }
+
+            function sanitizeNumber(v) {
+                let num = parseFloat(String(v).replace(',', '.'));
+                if (isNaN(num)) num = 0;
+                // Ограничиваем в пределах 0..1
+                if (num < 0) num = 0;
+                if (num > 1) num = 1;
+                return Math.round(num * 100) / 100; // округлим до 2 знаков
+            }
+
+            function showGlobalError(msg) {
+                globalValidation.classList.remove('visually-hidden');
+                globalValidation.textContent = msg;
+            }
+
+            function hideGlobalError() {
+                globalValidation.classList.add('visually-hidden');
+                globalValidation.textContent = '';
+            }
+
+            // Валидация всех условий (пункты 3 и 4)
+            // Возвращает true если валидно
+            function validateAll() {
+                hideGlobalError();
+                const rows = Array.from(document.querySelectorAll('.task-row'));
+                const coefs = rows.map(r => {
+                    const val = parseFloat(r.querySelector('.numeric-input').value) || 0;
+                    return Math.round(val * 100) / 100;
+                });
+
+                // Проверка: все значения должны быть в [0,1]
+                const outOfRange = coefs.some(v => v < 0 || v > 1);
+                if (outOfRange) {
+                    showGlobalError('Каждый коэффициент должен быть в диапазоне от 0 до 1 (включительно).');
+                    saveBtn.disabled = true;
+                    return false;
+                }
+
+                // Если число элементов > 1 — запрещаем ситуацию: один == 1 и все остальные == 0
+                if (coefs.length > 1) {
+                    const ones = coefs.filter(v => Math.abs(v - 1) < 1e-6).length;
+                    const zeros = coefs.filter(v => Math.abs(v - 0) < 1e-6).length;
+                    if (ones >= 1 && zeros === coefs.length - ones) {
+                        showGlobalError('Нельзя назначать 1 одному пункту и 0 всем остальным. Исправьте коэффициенты.');
+                        saveBtn.disabled = true;
+                        return false;
+                    }
+                }
+
+                // Дополнительная проверка: если кто-то строго > 1 или < 0 (если пользователь как-то добрался) — блокируем
+                const invalidStrict = coefs.some(v => v < 0 || v > 1);
+                if (invalidStrict) {
+                    showGlobalError('Некоторые коэффициенты вне допустимого диапазона (0..1).');
+                    saveBtn.disabled = true;
+                    return false;
+                }
+
+                // Всё ок
+                saveBtn.disabled = false;
+                hideGlobalError();
+                return true;
+            }
+
+            // начальная валидация
+            validateAll();
         });
     </script>
 }
