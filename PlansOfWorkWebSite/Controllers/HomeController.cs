@@ -4,6 +4,7 @@ using PlansOfWorkWebSite.Models.DTOs;
 using PlansOfWorkWebSite.Models.Home;
 using PlansOfWorkWebSite.Utils;
 using System.Diagnostics;
+using System.Globalization;
 using System.Security.Claims;
 
 namespace PlansOfWorkWebSite.Controllers;
@@ -75,37 +76,112 @@ public class HomeController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SaveCompletionRates([FromBody] List<TaskCompletedModel> models)
+    public async Task<IActionResult> SaveCompletionRates(
+    [FromBody] List<TaskCompletedModel> models)
     {
-        if (models == null || !models.Any())
-            return BadRequest("Пустой список.");
+        HttpClient client = _httpClientFactory.CreateClient("Api");
 
-        // Серверная валидация: все коэффициенты 0..1
-        if (models.Any(m => m.CompletionRate < 0M || m.CompletionRate > 1M))
-            return BadRequest("Коэффициенты должны быть в диапазоне 0..1.");
+        HttpResponseMessage authResponse;
 
-        // Валидация: если > 1 элементов — нельзя иметь один ==1 и все остальные ==0
-        if (models.Count > 1)
-        {
-            var ones = models.Count(m => m.CompletionRate == 1M);
-            var zeros = models.Count(m => m.CompletionRate == 0M);
-            if (ones >= 1 && zeros == models.Count - ones)
-                return BadRequest("Нельзя назначать 1 одному пункту и 0 всем остальным.");
-        }
+        if (models == null || models.Count == 0)
+            return BadRequest("Список пуст.");
 
-        // Сохраняем в БД (пример, адаптируй под свою модель)
+        // Диапазон + сумма
+        double sum = 0;
+
         foreach (var m in models)
         {
-            Console.WriteLine(m);
+            if (m.CompletionRate <= 0 || m.CompletionRate > 1)
+                return BadRequest("Коэффициенты должны быть в диапазоне (0..1].");
+
+            sum += m.CompletionRate;
         }
 
-        // Возвращаем обратно сохранённые модели (можно вернуть обновлённые значения с БД)
-        return Ok(models);
+        sum = Math.Round(sum, 2);
+
+        if (sum != 1D)
+            return BadRequest($"Сумма коэффициентов должна быть равна 1. Сейчас: {sum}");
+
+        // --- сохранение ---
+        int successUpdate = 0;
+
+        foreach (TaskCompletedModel item in models)
+        {
+            try
+            {
+                string completionRateFormatted = item.CompletionRate.ToString(CultureInfo.InvariantCulture);
+
+                authResponse = await client.PostAsync($"updatecompletionrate?taskId={item.RnTask}&completionRate={completionRateFormatted}", null);
+
+                string responseContent = await authResponse.Content.ReadAsStringAsync();
+
+                if (responseContent == "Коэффициент выполнения обновлен")
+                {
+                    successUpdate++;
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Ошибка:" + ex.Message);
+            }
+        }
+
+        if (successUpdate == models.Count())
+        {
+            HomeViewModel resultViewModel = await BuildHomeViewModelAsync();
+
+            return Ok(resultViewModel);
+        }
+        else
+        {
+            return BadRequest("Не все пункты плана были обновлены");
+        }
     }
+
+
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+
+    private async Task<HomeViewModel> BuildHomeViewModelAsync()
+    {
+        var viewModel = new HomeViewModel();
+
+        var client = _httpClientFactory.CreateClient("Api");
+
+        try
+        {
+            var workerIdClaim = User?.FindFirst("UserId");
+            if (workerIdClaim == null || !int.TryParse(workerIdClaim.Value, out int workerId))
+            {
+                viewModel.ErrorText = "Ошибка получения ID пользователя. Пожалуйста, авторизуйтесь снова.";
+                return viewModel; // возвращаем VM с заполнённой ошибкой
+            }
+
+            var authResponse = await client.GetAsync($"activetasks?workerId={workerId}");
+
+            if (!authResponse.IsSuccessStatusCode)
+            {
+                // Можно прочитать тело ошибки для отладки/вывода
+                var body = await authResponse.Content.ReadAsStringAsync();
+                viewModel.ErrorText = $"Ошибка API: {(int)authResponse.StatusCode} {authResponse.ReasonPhrase} {body}";
+                return viewModel;
+            }
+
+            viewModel.WorkerActiveTaskList = await authResponse.Content.ReadFromJsonAsync<List<WorkerTaskDto>>();
+
+            viewModel.CountHoursInCurrentMonth = WorkingHoursCalculator.CalculateWorkingHours();
+        }
+        catch (Exception ex)
+        {
+            viewModel.ErrorText = "Ошибка при обращении к API: " + ex.Message;
+   
+            return viewModel;
+        }
+
+        return viewModel;
     }
 }
