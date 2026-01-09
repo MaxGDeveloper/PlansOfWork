@@ -58,14 +58,39 @@ public class HomeController : Controller
 
                 authResponse = await client.GetAsync($"activetasks?workerId={workerId}");
 
-                viewModel.WorkerActiveTaskList = await authResponse.Content.ReadFromJsonAsync<List<WorkerTaskDto>>();
-
                 viewModel.CountHoursInCurrentMonth = WorkingHoursCalculator.CalculateWorkingHours();
+
+                viewModel.WorkerActiveTaskList = await authResponse.Content.ReadFromJsonAsync<List<WorkerTaskDto>>();
             }
             catch (Exception ex)
             {
                 viewModel.ErrorText = "Ошибка при обращении к API: " + ex.Message;
                 return View("Index", viewModel);
+            }
+
+            foreach (var task in viewModel.WorkerActiveTaskList!)
+            {
+                double rate = task.CompletionRate;
+
+                double plannedHours = viewModel.CountHoursInCurrentMonth * rate;
+
+                double filledHours = task.CountFilledHoursForTask;
+
+                double rawPercent =
+                    plannedHours > 0
+                        ? (filledHours / plannedHours) * 100
+                        : (filledHours > 0 ? 100 : 0);
+
+                viewModel.Tasks.Add(new WorkerTaskProgressViewModel
+                {
+                    TaskTitle = task.TaskTitle ?? "(без названия)",
+                    CompletionRate = rate,
+                    PlannedHours = Math.Round(plannedHours, 2),
+                    FilledHours = Math.Round(filledHours, 2),
+                    DisplayPercent = (int)Math.Round(rawPercent),
+                    WidthPercent = (int)Math.Round(Math.Min(rawPercent, 100)),
+                    IsOverrun = filledHours > plannedHours && plannedHours > 0
+                });
             }
 
             return View(viewModel);
