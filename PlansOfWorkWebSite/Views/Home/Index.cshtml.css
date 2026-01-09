@@ -145,18 +145,6 @@
     font-size: 14px;
 }
 
-/* прогресс выполнения задачи */
-.progress {
-    height: 8px;
-    border-radius: 6px;
-    overflow: hidden;
-}
-
-/* Заполненный прогресс */
-.progress-bar {
-    background: linear-gradient(90deg, #10b981, #059669);
-}
-
 @media (max-width: 640px) {
     .home__root {
         margin: 18px 12px;

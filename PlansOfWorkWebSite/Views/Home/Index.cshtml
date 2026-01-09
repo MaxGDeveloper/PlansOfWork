@@ -169,11 +169,31 @@
                 <ul class="list-group d-flex flex-column gap-3">
                     @foreach (var item in Model.WorkerActiveTaskList)
                     {
+                        item.CountFilledHoursForTask = 39;
+
                         // безопасно получить численный коэффициент (может быть 0..1 или 0..100)
-                        double rate = 0;
-                        try { rate = Convert.ToDouble(item.CompletionRate); } catch { rate = 0; }
-                        double percent = rate <= 1 ? rate * 100 : rate;
-                        int p = Math.Max(0, Math.Min(100, (int)Math.Round(percent)));
+                        double rateRaw = 0;
+                        try { rateRaw = Convert.ToDouble(item.CompletionRate); } catch { rateRaw = 0; }
+
+                        // Плановое часы для этой задачи
+                        double plannedHours = Model.CountHoursInCurrentMonth * rateRaw;
+
+                        // Заполненные часы (защищаем от null)
+                        double filledHours = 0;
+                        try { filledHours = Convert.ToDouble(item.CountFilledHoursForTask); } catch { filledHours = 0; }
+
+                        // Вычисляем процент выполнения относительно планового времени
+                        double rawPercent = (plannedHours > 0) ? (filledHours / plannedHours) * 100.0 : (filledHours > 0 ? 100.0 : 0.0);
+                        // Для визуального заполнения ширина не больше 100%
+                        int widthPercent = (int)Math.Round(Math.Min(rawPercent, 100.0));
+                        // Процент для отображения (может быть >100)
+                        int displayPercent = (int)Math.Round(rawPercent);
+
+                        // Выбор цвета: если перерасход (filled > planned) — красный, иначе зелёный (или primary)
+                        string barClass = (filledHours > plannedHours && plannedHours > 0) || (plannedHours == 0 && filledHours > 0)
+                        ? "bg-danger"
+                        : "bg-success";
+
                         string title = item.TaskTitle ?? "(без названия)";
 
                         <li class="list-group-item task-item d-flex flex-column gap-2">
@@ -185,8 +205,8 @@
 
                                     <div class="min-w-0">
                                         <!-- Заголовок задачи -->
-                                        <h5 class="task-title mb-2 fw-semibold">
-                                            @item.TaskTitle
+                                        <h5 class="task-title mb-2 fw-semibold text-truncate" title="@title">
+                                            @title
                                         </h5>
 
                                         <!-- Дополнительная информация -->
@@ -196,24 +216,49 @@
                                                     Коэффициент выполнения:
                                                     <strong>@item.CompletionRate</strong>
                                                 </li>
+                                                <li class="mb-1">
+                                                    Плановое (часов по коэффициенту):
+                                                    <strong>@(Math.Round(plannedHours, 2))</strong>
+                                                </li>
                                                 <li>
                                                     Кол-во заполненных часов:
-                                                    <strong>@item.CountFilledHoursForTask</strong>
+                                                    <strong>@(Math.Round(filledHours, 2))</strong>
                                                 </li>
                                             </ul>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="progress">
-                                <div class="progress-bar" role="progressbar" style="width:@p%"></div>
+
+                            <div class="progress" style="height: 1rem;">
+                                <div class="progress-bar @barClass"
+                                     role="progressbar"
+                                     aria-valuenow="@widthPercent"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100"
+                                     style="width: @($"{widthPercent}%")">
+                                </div>
                             </div>
-                            <div class="small text-muted mt-1">
-                                <span>@p% выполнено</span>
+
+                            <div class="small text-muted mt-1 d-flex justify-content-between align-items-center">
+                                <span>
+                                    @if (displayPercent > 100)
+                                    {
+                                        @($"{displayPercent}% выполнено (перерасход)")
+                                    }
+                                    else
+                                    {
+                                        @($"{displayPercent}% выполнено")
+                                    }
+                                </span>
+                                <span class="text-end">
+                                    @($"{Math.Round(filledHours, 2)} / {Math.Round(plannedHours, 2)} ч")
+                                </span>
                             </div>
                         </li>
                     }
                 </ul>
+
 
                 <div class="d-flex gap-2 flex-wrap mt-2 custom-buttons">
                     <a asp-controller="WorkerPlans" asp-action="Fill" class="btn btn-primary">
