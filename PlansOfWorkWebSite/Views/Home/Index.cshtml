@@ -207,25 +207,58 @@
                 </ul>
             }
 
-            <div class="d-flex gap-2 flex-wrap mt-2">
+            <div class="d-flex gap-2 flex-wrap mt-2 custom-buttons">
                 <a asp-controller="WorkerPlans" asp-action="Fill" class="btn btn-primary">
                     Заполнить планы
                 </a>
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
-                    <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalWindow">
+                    <div class="d-flex justify-content-center align-items-center gap-2">
                         <i class="bi bi-pencil-square"></i>
-                        <p class="m-0">Коэффициент</p>
+                        <p class="m-0">Настроить коэффициент выполнения</p>
                     </div>
                 </button>
 
-                <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                <div class="modal fade" id="modalWindow" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title">Настройка коэффициента выполнения</h5>
                             </div>
                             <div class="modal-body">
-                                ...
+                                <form asp-controller="Account" asp-action="Login" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <div class="d-flex flex-column gap-3">
+                                        @for (int idx = 0; idx < Model.WorkerActiveTaskList!.Count(); idx++)
+                                        {
+                                            WorkerTaskDto task = Model.WorkerActiveTaskList![idx];
+                                            <div class="d-flex flex-column gap-2 p-2 border rounded task-row" data-index="@idx">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <strong>@task.TaskTitle</strong>
+                                                </div>
+                                                <div>
+                                                    <label for="customRange" class="form-label m-0">Коэфициент выполнения</label>
+                                                    <input type="range" class="form-range" min="0" max="1" step="0.01" value="0" data-index="@idx" id="customRange">
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <input type="number"
+                                                           min="0"
+                                                           max="1"
+                                                           step="0.01"
+                                                           value="0.00"
+                                                           class="form-control w-25 numeric-input"
+                                                           data-index="@idx"
+                                                           aria-label="completion-rate-@idx" />
+                                                    <p class="m-0">Кол-во часов в месяце: "{?}" из @Model.CountHoursInCurrentMonth</p>
+                                                </div>
+                                            </div>
+                                        }
+
+                                        <div>
+                                            <hr />
+                                            <p class="text-danger m-0">Максимальное значение: 1</p>
+                                        </div>
+                                    </div>
+                                </form>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>

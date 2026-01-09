@@ -1,6 +1,6 @@
 ﻿namespace PlansOfWorkWebSite.Models.Home;
 
-public class TaskKompletedModel
+public class TaskCompletedModel
 {
     public int RnTask { get; set; }
 

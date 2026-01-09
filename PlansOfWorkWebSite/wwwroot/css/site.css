@@ -26,4 +26,12 @@
     .mycustom-card {
         padding: 16px;
     }
+
+    .custom-buttons button {
+        min-width: 100%;
+    }
+
+    .custom-buttons a {
+        min-width: 100%;
+    }
 }
