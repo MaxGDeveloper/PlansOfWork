@@ -58,129 +58,125 @@
                 </div>
 
                 <!-- Список задач с прокруткой -->
-                <div class="flex-grow-1 overflow-auto mb-3" style="max-height: calc(100vh - 400px);">
-                    @if (Model.TaskList?.Any() ?? false)
-                    {
-                        <div class="d-flex flex-column gap-2 pe-2">
-                            @foreach (var task in Model.TaskList)
+                @if (Model.TaskList?.Any() ?? false)
+                {
+                    <div class="d-flex flex-column gap-2 pe-2">
+                        @foreach (var task in Model.TaskList)
+                        {
+                            double countTaskHours = Math.Round(task.CompletionRate * Model.HoursInMonth, 2);
+                            double progress = task.CountFilledHoursForTask / countTaskHours * 100;
+                            bool isCompleted = task.EmployeeTaskStatus == EmployeeTaskStatus.Completed;
+
+                            string statusText;
+                            string statusClass;
+                            string statusIcon;
+
+                            switch (task.EmployeeTaskStatus)
                             {
-                                double countTaskHours = Math.Round(task.CompletionRate * Model.HoursInMonth, 2);
-                                double progress = task.CountFilledHoursForTask / countTaskHours * 100;
-                                bool isCompleted = task.EmployeeTaskStatus == EmployeeTaskStatus.Completed;
+                                case EmployeeTaskStatus.Active:
+                                    statusText = "В работе";
+                                    statusClass = "text-primary";
+                                    statusIcon = "bi-play-circle";
+                                    break;
 
-                                string statusText;
-                                string statusClass;
-                                string statusIcon;
+                                case EmployeeTaskStatus.Completed:
+                                    statusText = "Завершена";
+                                    statusClass = "text-success";
+                                    statusIcon = "bi-check-circle-fill";
+                                    break;
 
-                                switch (task.EmployeeTaskStatus)
-                                {
-                                    case EmployeeTaskStatus.Active:
-                                        statusText = "В работе";
-                                        statusClass = "text-primary";
-                                        statusIcon = "bi-play-circle";
-                                        break;
+                                case EmployeeTaskStatus.Moved:
+                                    statusText = "Перенесена";
+                                    statusClass = "text-secondary";
+                                    statusIcon = "bi-arrow-right-circle";
+                                    break;
 
-                                    case EmployeeTaskStatus.Completed:
-                                        statusText = "Завершена";
-                                        statusClass = "text-success";
-                                        statusIcon = "bi-check-circle-fill";
-                                        break;
+                                default:
+                                    statusText = task.EmployeeTaskStatus.ToString();
+                                    statusClass = "text-muted";
+                                    statusIcon = "bi-question-circle";
+                                    break;
+                            }
 
-                                    case EmployeeTaskStatus.Moved:
-                                        statusText = "Перенесена";
-                                        statusClass = "text-secondary";
-                                        statusIcon = "bi-arrow-right-circle";
-                                        break;
-
-                                    default:
-                                        statusText = task.EmployeeTaskStatus.ToString();
-                                        statusClass = "text-muted";
-                                        statusIcon = "bi-question-circle";
-                                        break;
-                                }
-
-                                <div class="border rounded-3 p-3 bg-light hover-shadow-sm transition-all @(isCompleted ? "border-success border-opacity-25" : "")">
-                                    <div class="d-flex align-items-start gap-2 mb-2">
-                                        <div class="d-flex align-items-center justify-content-center @(isCompleted ? "bg-success bg-opacity-10" : "bg-primary bg-opacity-10") rounded-2"
-                                             style="width: 32px; height: 32px;">
-                                            <i class="@statusIcon @statusClass" style="font-size: 0.9rem;"></i>
-                                        </div>
-                                        <div class="flex-grow-1">
-                                            <div class="fw-semibold small mb-1 text-truncate" title="@task.TaskTitle">
-                                                @task.TaskTitle
-                                            </div>
-                                            <div class="d-flex justify-content-between align-items-center small">
-                                                <span class="text-muted">
-                                                    <i class="bi bi-percent me-1"></i>@task.CompletionRate
-                                                </span>
-                                                <span class="fw-semibold @statusClass">
-                                                    @statusText
-                                                </span>
-                                            </div>
-                                        </div>
+                            <div class="border rounded-3 p-3 bg-light @(isCompleted ? "border-success border-opacity-25" : "")">
+                                <div class="d-flex align-items-center justify-content-center @(isCompleted ? "bg-success bg-opacity-10" : "bg-primary bg-opacity-10") rounded-2"
+                                     style="width: 32px; height: 32px;">
+                                    <i class="@statusIcon @statusClass" style="font-size: 0.9rem;"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold small mb-1" title="@task.TaskTitle">
+                                        @task.TaskTitle
                                     </div>
-
-                                    <!-- Прогресс выполнения -->
-                                    <div class="small mb-2">
-                                        <div class="d-flex justify-content-between mb-1">
-                                            <span class="text-muted">Прогресс:</span>
-                                            <span class="fw-semibold">
-                                                @task.CountFilledHoursForTask.ToString("0.##") / @countTaskHours.ToString("0.##") ч.
-                                            </span>
-                                        </div>
-                                        <div class="progress" style="height: 4px;">
-                                            <div class="progress-bar @(isCompleted ? "bg-success" : "bg-primary")"
-                                                 role="progressbar"
-                                                 style="width: @(Math.Min(progress, 100))%;"
-                                                 aria-valuenow="@progress"
-                                                 aria-valuemin="0"
-                                                 aria-valuemax="100">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Дополнительная информация -->
-                                    <div class="d-flex justify-content-between small text-muted">
-                                        <span>
-                                            <i class="bi bi-clock me-1"></i>
-                                            @task.CountFilledHoursForTask.ToString("0.##") ч.
+                                    <div class="d-flex justify-content-between align-items-center small">
+                                        <span class="text-muted">
+                                            <i class="bi bi-percent me-1"></i>@task.CompletionRate
+                                        </span>
+                                        <span class="fw-semibold @statusClass">
+                                            @statusText
                                         </span>
                                     </div>
                                 </div>
-                            }
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="text-center py-5">
-                            <div class="mb-3">
-                                <i class="bi bi-clipboard text-muted" style="font-size: 2.5rem;"></i>
+
+                                <!-- Прогресс выполнения -->
+                                <div class="small mb-2">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Прогресс:</span>
+                                        <span class="fw-semibold">
+                                            @task.CountFilledHoursForTask.ToString("0.##") / @countTaskHours.ToString("0.##") ч.
+                                        </span>
+                                    </div>
+                                    <div class="progress" style="height: 4px;">
+                                        <div class="progress-bar @(isCompleted ? "bg-success" : "bg-primary")"
+                                             role="progressbar"
+                                             style="width: @(Math.Min(progress, 100))%;"
+                                             aria-valuenow="@progress"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Дополнительная информация -->
+                                <div class="d-flex justify-content-between small text-muted">
+                                    <span>
+                                        <i class="bi bi-clock me-1"></i>
+                                        @task.CountFilledHoursForTask.ToString("0.##") ч.
+                                    </span>
+                                </div>
                             </div>
-                            <p class="text-muted mb-0">Нет активных задач</p>
-                            <p class="text-muted small">Добавьте задачи для сотрудника</p>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <div class="mb-3">
+                            <i class="bi bi-clipboard text-muted" style="font-size: 2.5rem;"></i>
                         </div>
-                    }
-                </div>
+                        <p class="text-muted mb-0">Нет активных задач</p>
+                        <p class="text-muted small">Добавьте задачи для сотрудника</p>
+                    </div>
+                }
 
                 <!-- Сводная информация -->
-                <div class="pt-3 border-top">
-                    <div class="row g-2 small">
-                        <div class="col-6">
-                            <div class="border rounded-2 p-2 text-center bg-light">
-                                <div class="text-muted">Всего часов</div>
-                                <div class="fw-bold fs-5">@Model.HoursInMonth</div>
-                            </div>
+                <hr />
+                <div class="row g-2 small">
+                    <div class="col-6">
+                        <div class="border rounded-2 p-2 text-center bg-light">
+                            <div class="text-muted">Всего часов</div>
+                            <div class="fw-bold fs-5">@Model.HoursInMonth</div>
                         </div>
-                        <div class="col-6">
-                            <div class="border rounded-2 p-2 text-center bg-light">
-                                <div class="text-muted">Заполнено</div>
-                                <div class="fw-bold fs-5 text-primary">
-                                    @(Model.TaskList?.Sum(t => t.CountFilledHoursForTask) ?? 0)
-                                </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="border rounded-2 p-2 text-center bg-light">
+                            <div class="text-muted">Заполнено</div>
+                            <div class="fw-bold fs-5 text-primary">
+                                @(Model.TaskList?.Sum(t => t.CountFilledHoursForTask) ?? 0)
                             </div>
                         </div>
                     </div>
                 </div>
+
             </div>
         </div>
     </aside>
@@ -377,10 +373,10 @@
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .hover-shadow:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
-    }
+        .hover-shadow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+        }
 
     .hover-light:hover {
         background-color: rgba(0, 0, 0, 0.02);
@@ -394,10 +390,10 @@
         transition: all 0.2s ease;
     }
 
-    .hover-shadow-sm:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
-    }
+        .hover-shadow-sm:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        }
 
     /* Адаптивные улучшения */
     @@media (min-width: 1024px) {
@@ -423,38 +419,6 @@
 
         .btn-group {
             flex-shrink: 0;
-        }
-    }
-
-    /* Плавная прокрутка для aside */
-    .overflow-auto {
-        scroll-behavior: smooth;
-        scrollbar-width: thin;
-        scrollbar-color: #dee2e6 transparent;
-    }
-
-    .overflow-auto::-webkit-scrollbar {
-        width: 6px;
-    }
-
-    .overflow-auto::-webkit-scrollbar-track {
-        background: #f8f9fa;
-        border-radius: 3px;
-    }
-
-    .overflow-auto::-webkit-scrollbar-thumb {
-        background: #dee2e6;
-        border-radius: 3px;
-    }
-
-    .overflow-auto::-webkit-scrollbar-thumb:hover {
-        background: #adb5bd;
-    }
-
-    /* Адаптивная высота для aside */
-    @@media (max-height: 700px) {
-        .overflow-auto {
-            max-height: calc(100vh - 350px) !important;
         }
     }
 
