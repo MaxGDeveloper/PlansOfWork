@@ -178,7 +178,7 @@
                         @if (dayPlans.Any())
                         {
                             <div class="list-group list-group-flush">
-                                @foreach (var plan in dayPlans)
+                                @foreach (MarkOfPlanDto plan in dayPlans)
                                 {
                                     <div class="list-group-item border-0 px-4 py-3 d-flex align-items-center gap-3 hover-light">
                                         <div class="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-2"
@@ -195,23 +195,21 @@
                                                 @if (!string.IsNullOrEmpty(plan.Description))
                                                 {
                                                     <span class="badge bg-info bg-opacity-10 text-info border border-info">
-                                                        @plan.Description
+                                                        @plan.LinkedTaskTitle
                                                     </span>
                                                 }
                                             </div>
                                         </div>
 
-                                        <div class="btn-group">
-                                            <button class="btn btn-sm btn-outline-secondary rounded-circle"
+                                        <div class="btn-group gap-2">
+                                            <button class="btn btn-sm btn-primary rounded-circle"
                                                     title="Редактировать"
-                                                    style="width: 32px; height: 32px;"
-                                                    disabled>
+                                                    style="width: 32px; height: 32px;">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
-                                            <button class="btn btn-sm btn-outline-danger rounded-circle"
+                                            <button class="btn btn-sm btn-danger rounded-circle"
                                                     title="Удалить"
-                                                    style="width: 32px; height: 32px;"
-                                                    disabled>
+                                                    style="width: 32px; height: 32px;">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </div>
