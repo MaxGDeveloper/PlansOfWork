@@ -288,16 +288,27 @@
                                             <!-- Кнопки (правая часть) -->
                                             <div class="d-flex flex-shrink-0 justify-content-start justify-content-md-start mt-2 mt-md-0">
                                                 <div class="btn-group gap-2">
-                                                    <button class="btn btn-sm btn-primary rounded-circle p-1"
-                                                            title="Редактировать"
-                                                            style="width: 35px; height: 35px;">
+                                                    <button class="btn btn-sm btn-primary rounded-circle"
+                                                            style="width: 35px; height: 35px;"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#createPlanModal"
+                                                            data-plan-id="@plan.RnDaily"
+                                                            data-task-id="@plan.LinkedTaskTitle"
+                                                            data-description="@plan.Description"
+                                                            data-hours="@plan.HoursSpent"
+                                                            data-date="@plan.WorkDate.ToString("yyyy-MM-dd")"
+                                                            onclick="openEditModal(this)">
                                                         <i class="bi bi-pencil-fill"></i>
                                                     </button>
-                                                    <button class="btn btn-sm btn-danger rounded-circle p-1"
-                                                            title="Удалить"
-                                                            style="width: 35px; height: 35px;">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
+                                                    <form asp-action="DeletePlan"
+                                                          asp-controller="CompletionPlans"
+                                                          method="post"
+                                                          onsubmit="return confirm('Удалить запись?')">
+                                                        <input type="hidden" name="planId" value="@plan.RnDaily" />
+                                                        <button class="btn btn-sm btn-danger rounded-circle" style="width: 35px; height: 35px;">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </form>
                                                 </div>
                                             </div>
                                         </div>
@@ -323,13 +334,11 @@
                             <div class="text-muted small">
                                 @dayPlans.Count() @GetTaskWord(dayPlans.Count())
                             </div>
-                            <button class="btn btn-primary btn-sm rounded-pill px-3"
-                                    @(isDayFull ? "disabled" : "")
+                            <button class="btn btn-primary btn-sm rounded-pill px-3 @(isDayFull ? "disabled" : "")"
                                     data-bs-toggle="modal"
                                     data-bs-target="#createPlanModal"
                                     data-date="@currentDay.ToString("yyyy-MM-dd")"
-                                    onclick="setSelectedDate(this)"
-                                    title="Добавить работу">
+                                    onclick="openCreateModal(this)">
                                 <i class="bi bi-plus-circle me-1"></i>
                                 Добавить работу
                             </button>
@@ -355,19 +364,21 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Добавить работу</h5>
+                <h5 class="modal-title" id="planModalTitle">Добавить работу</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <form method="post" asp-action="AddPlan" asp-controller="CompletionPlans">
+
+            <form method="post" id="planForm">
                 <div class="modal-body">
-                    <!-- Скрытые поля -->
+                    <!-- служебные поля -->
+                    <input type="hidden" name="PlanId" id="planId" />
                     <input type="hidden" name="WorkerId" value="@Model.WorkerId" />
-                    <input type="hidden" id="selectedDate" name="DateOfAddMark" value="" />
+                    <input type="hidden" name="DateOfAddMark" id="selectedDate" />
 
                     <div class="mb-3">
                         <label class="form-label">Задача</label>
-                        <select class="form-select" name="TaskId" required>
-                            <option value="" selected disabled>Выберите задачу</option>
+                        <select class="form-select" name="TaskId" id="taskSelect" required>
+                            <option value="" disabled>Выберите задачу</option>
                             @foreach (var task in Model.TaskList)
                             {
                                 <option value="@task.RnTask">@task.TaskTitle</option>
@@ -377,20 +388,37 @@
 
                     <div class="mb-3">
                         <label class="form-label">Описание работы</label>
-                        <textarea class="form-control" name="Description" rows="3"
-                                  placeholder="Краткое описание выполненной работы" required></textarea>
+                        <textarea class="form-control"
+                                  name="Description"
+                                  id="description"
+                                  rows="3"
+                                  required></textarea>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Часы (макс. 8)</label>
-                        <input type="number" class="form-control" name="HoursSpent"
-                               min="0.25" max="8" step="0.25" value="1" required />
+                        <input type="number"
+                               class="form-control"
+                               name="HoursSpent"
+                               id="hoursSpent"
+                               min="0.25"
+                               max="8"
+                               step="0.25"
+                               required />
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
-                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Отмена
+                    </button>
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="planSubmitBtn">
+                        Сохранить
+                    </button>
                 </div>
             </form>
         </div>
@@ -505,68 +533,30 @@
             }
         })();
 
-        // Устанавливаем дату при нажатии на кнопку
-        function setSelectedDate(button) {
-            const date = button.getAttribute('data-date');
-            document.getElementById('selectedDate').value = date;
+        function openCreateModal(button) {
+            const form = document.getElementById('planForm');
+
+            form.action = '/CompletionPlans/AddPlan';
+            document.getElementById('planModalTitle').innerText = 'Добавить работу';
+            document.getElementById('planSubmitBtn').innerText = 'Сохранить';
+
+            form.reset();
+            document.getElementById('planId').value = '';
+            document.getElementById('selectedDate').value = button.dataset.date;
         }
 
-        // Базовая валидация формы
-        document.querySelector('#createPlanModal form').addEventListener('submit', function(e) {
-            const form = e.target;
-            const taskSelect = form.querySelector('[name="TaskId"]');
-            const description = form.querySelector('[name="Description"]');
-            const hours = form.querySelector('[name="HoursSpent"]');
-            const selectedDate = document.getElementById('selectedDate');
+        function openEditModal(button) {
+            const form = document.getElementById('planForm');
 
-            let isValid = true;
+            form.action = '/CompletionPlans/UpdatePlan';
+            document.getElementById('planModalTitle').innerText = 'Редактировать работу';
+            document.getElementById('planSubmitBtn').innerText = 'Обновить';
 
-            // Сбрасываем предыдущие ошибки
-            form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
-
-            // Проверяем дату
-            if (!selectedDate.value) {
-                isValid = false;
-            }
-
-            // Проверяем задачу
-            if (!taskSelect.value) {
-                taskSelect.classList.add('is-invalid');
-                isValid = false;
-            }
-
-            // Проверяем описание
-            if (!description.value.trim()) {
-                description.classList.add('is-invalid');
-                isValid = false;
-            }
-
-            // Проверяем часы
-            const hoursValue = parseFloat(hours.value);
-            if (isNaN(hoursValue) || hoursValue <= 0 || hoursValue > 8) {
-                hours.classList.add('is-invalid');
-                isValid = false;
-            }
-
-            if (!isValid) {
-                e.preventDefault();
-                alert('Пожалуйста, заполните все поля корректно');
-            }
-        });
-
-        // Сброс ошибок при изменении
-        document.querySelectorAll('#createPlanModal .form-control, #createPlanModal .form-select').forEach(input => {
-            input.addEventListener('input', function() {
-                this.classList.remove('is-invalid');
-            });
-        });
-
-        // Сброс формы при закрытии модального окна
-        document.getElementById('createPlanModal').addEventListener('hidden.bs.modal', function() {
-            const form = this.querySelector('form');
-            form.reset();
-            document.getElementById('selectedDate').value = '';
-            form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
-        });
+            document.getElementById('planId').value = button.dataset.planId;
+            document.getElementById('taskSelect').value = button.dataset.taskId;
+            document.getElementById('description').value = button.dataset.description;
+            document.getElementById('hoursSpent').value = button.dataset.hours;
+            document.getElementById('selectedDate').value = button.dataset.date;
+        }
     </script>
 }

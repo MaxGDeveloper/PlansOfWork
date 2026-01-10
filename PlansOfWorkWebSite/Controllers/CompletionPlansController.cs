@@ -84,4 +84,18 @@ public class CompletionPlansController : Controller
             return View("CompletionPlans", new CompletionPlansViewModel() { ErrorText = ex.Message });
         }
     }
+
+    [HttpPost]
+    public async Task<IActionResult> UpdatePlan(int planId, int workerId, int taskId, DateOnly dateOfAddMark, double hoursSpent, string description)
+    {
+        // update
+        return RedirectToAction("Index");
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> DeletePlan(int planId)
+    {
+        // delete
+        return RedirectToAction("Index");
+    }
 }
