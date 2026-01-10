@@ -317,6 +317,8 @@
                                     @(isDayFull ? "disabled" : "")
                                     data-bs-toggle="modal"
                                     data-bs-target="#createPlanModal"
+                                    data-date="@currentDay.ToString("yyyy-MM-dd")"
+                                    onclick="setSelectedDate(this)"
                                     title="Добавить работу">
                                 <i class="bi bi-plus-circle me-1"></i>
                                 Добавить работу
@@ -348,8 +350,9 @@
             </div>
             <form method="post" asp-action="AddPlan" asp-controller="CompletionPlans">
                 <div class="modal-body">
+                    <!-- Скрытые поля -->
                     <input type="hidden" name="WorkerId" value="@Model.WorkerId" />
-                    <input type="hidden" name="DateOfAddMark" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" id="selectedDate" name="DateOfAddMark" value="" />
 
                     <div class="mb-3">
                         <label class="form-label">Задача</label>
@@ -465,42 +468,29 @@
 
 @section Scripts {
     <script>
-        (function () {
-            const form = document.querySelector('form');
-            const monthPicker = document.getElementById('monthPicker');
+        // Устанавливаем дату при нажатии на кнопку
+        function setSelectedDate(button) {
+            const date = button.getAttribute('data-date');
+            document.getElementById('selectedDate').value = date;
+        }
 
-            form.addEventListener('submit', () => {
-                const val = monthPicker.value;
-                if (!val) return;
-
-                const [year, month] = val.split('-');
-
-                addHidden('year', year);
-                addHidden('month', month);
-            });
-
-            function addHidden(name, value) {
-                let input = document.querySelector(`input[name="${name}"]`);
-                if (!input) {
-                    input = document.createElement('input');
-                    input.type = 'hidden';
-                    input.name = name;
-                    document.querySelector('form').appendChild(input);
-                }
-                input.value = value;
-            }
-        })();
-
+        // Базовая валидация формы
         document.querySelector('#createPlanModal form').addEventListener('submit', function(e) {
             const form = e.target;
             const taskSelect = form.querySelector('[name="TaskId"]');
             const description = form.querySelector('[name="Description"]');
             const hours = form.querySelector('[name="HoursSpent"]');
+            const selectedDate = document.getElementById('selectedDate');
 
             let isValid = true;
 
             // Сбрасываем предыдущие ошибки
             form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+
+            // Проверяем дату
+            if (!selectedDate.value) {
+                isValid = false;
+            }
 
             // Проверяем задачу
             if (!taskSelect.value) {
@@ -523,6 +513,7 @@
 
             if (!isValid) {
                 e.preventDefault();
+                alert('Пожалуйста, заполните все поля корректно');
             }
         });
 
@@ -531,6 +522,14 @@
             input.addEventListener('input', function() {
                 this.classList.remove('is-invalid');
             });
+        });
+
+        // Сброс формы при закрытии модального окна
+        document.getElementById('createPlanModal').addEventListener('hidden.bs.modal', function() {
+            const form = this.querySelector('form');
+            form.reset();
+            document.getElementById('selectedDate').value = '';
+            form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
         });
     </script>
 }
