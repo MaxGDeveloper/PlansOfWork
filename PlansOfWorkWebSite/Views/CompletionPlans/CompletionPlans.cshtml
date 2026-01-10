@@ -478,6 +478,33 @@
 
 @section Scripts {
     <script>
+        // Функция для обновления страницы с учетом выбранной даты (месяц + год)
+        (function () {
+            const form = document.querySelector('form');
+            const monthPicker = document.getElementById('monthPicker');
+
+            form.addEventListener('submit', () => {
+                const val = monthPicker.value;
+                if (!val) return;
+
+                const [year, month] = val.split('-');
+
+                addHidden('year', year);
+                addHidden('month', month);
+            });
+
+            function addHidden(name, value) {
+                let input = document.querySelector(`input[name="${name}"]`);
+                if (!input) {
+                    input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    document.querySelector('form').appendChild(input);
+                }
+                input.value = value;
+            }
+        })();
+
         // Устанавливаем дату при нажатии на кнопку
         function setSelectedDate(button) {
             const date = button.getAttribute('data-date');
