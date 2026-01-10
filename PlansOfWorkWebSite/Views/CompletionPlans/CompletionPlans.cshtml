@@ -240,38 +240,56 @@
                             <div class="list-group list-group-flush">
                                 @foreach (MarkOfPlanDto plan in dayPlans)
                                 {
-                                    <div class="list-group-item border-0 px-3 px-md-4 py-3 d-flex align-items-center gap-2 gap-md-3 hover-light">
-                                        <div class="d-none d-md-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-2"
-                                             style="min-width: 40px; min-height: 40px;">
-                                            <i class="bi bi-check-circle text-primary"></i>
-                                        </div>
+                                    <div class="list-group-item border-0 px-3 px-md-4 py-3 hover-light">
+                                        <div class="d-flex flex-column flex-md-row gap-3">
+                                            <!-- Левая часть: иконка и контент -->
+                                            <div class="d-flex flex-grow-1 gap-3 min-width-0">
+                                                <!-- Иконка -->
+                                                <div class="d-none d-md-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-2 flex-shrink-0"
+                                                     style="width: 40px; height: 40px;">
+                                                    <i class="bi bi-check-circle text-primary"></i>
+                                                </div>
 
-                                        <div class="flex-grow-1">
-                                            <h6 class="fw-semibold mb-1 fs-6">@plan.Description</h6>
-                                            <div class="d-flex align-items-center flex-wrap gap-2">
-                                                <span class="badge bg-light text-dark border small">
-                                                    <i class="bi bi-clock me-1"></i>@plan.HoursSpent.ToString("0.##") ч.
-                                                </span>
-                                                @if (!string.IsNullOrEmpty(plan.LinkedTaskTitle))
-                                                {
-                                                    <span class="badge bg-info bg-opacity-10 text-info border border-info small">
-                                                        @plan.LinkedTaskTitle
-                                                    </span>
-                                                }
+                                                <!-- Контент -->
+                                                <div class="min-width-0 flex-grow-1">
+                                                    <!-- Заголовок с переносом текста -->
+                                                    <h6 class="fw-semibold mb-1 fs-6 text-break text-truncate text-md-wrap"
+                                                        title="@plan.Description">
+                                                        @plan.Description
+                                                    </h6>
+
+                                                    <!-- Бейджи -->
+                                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                                        <span class="badge bg-light text-dark border small flex-shrink-0">
+                                                            <i class="bi bi-clock me-1"></i>@plan.HoursSpent.ToString("0.##") ч.
+                                                        </span>
+                                                        @if (!string.IsNullOrEmpty(plan.LinkedTaskTitle))
+                                                        {
+                                                            <span class="badge bg-info bg-opacity-10 text-info border border-info small text-truncate"
+                                                                  style="max-width: 250px;"
+                                                                  title="@plan.LinkedTaskTitle">
+                                                                @plan.LinkedTaskTitle
+                                                            </span>
+                                                        }
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </div>
 
-                                        <div class="btn-group gap-2">
-                                            <button class="btn btn-sm btn-primary rounded-circle p-1"
-                                                    title="Редактировать"
-                                                    style="width: 35px; height: 35px;">
-                                                <i class="bi bi-pencil-fill"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-danger rounded-circle p-1"
-                                                    title="Удалить"
-                                                    style="width: 35px; height: 35px;">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
+                                            <!-- Кнопки (правая часть) -->
+                                            <div class="d-flex flex-shrink-0 justify-content-start justify-content-md-start mt-2 mt-md-0">
+                                                <div class="btn-group gap-2">
+                                                    <button class="btn btn-sm btn-primary rounded-circle p-1"
+                                                            title="Редактировать"
+                                                            style="width: 35px; height: 35px;">
+                                                        <i class="bi bi-pencil-fill"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-danger rounded-circle p-1"
+                                                            title="Удалить"
+                                                            style="width: 35px; height: 35px;">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 }
