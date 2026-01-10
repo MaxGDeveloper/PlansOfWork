@@ -183,7 +183,17 @@
                 double filledHours = dayPlans.Sum(p => p.HoursSpent);
                 bool isDayFull = filledHours >= 8;
                 bool isToday = currentDay == DateOnly.FromDateTime(DateTime.Today);
-                double progressPercentage = Math.Min((filledHours / 8) * 100, 100);
+
+                // Исправленное вычисление процентов
+                double progressPercentage = 0;
+                if (filledHours > 0)
+                {
+                    progressPercentage = Math.Min((filledHours / 8) * 100, 100);
+                }
+
+                // Форматирование для атрибута style
+                string progressPercentageStyle = progressPercentage.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+
                 bool isWeekend = currentDay.DayOfWeek == DayOfWeek.Saturday || currentDay.DayOfWeek == DayOfWeek.Sunday;
 
                 <div class="card border-0 shadow-sm hover-shadow transition-all overflow-hidden @(isToday ? "border-start border-4 border-primary" : "") @(isWeekend ? "bg-light bg-opacity-50" : "")">
@@ -225,7 +235,7 @@
                         <div class="progress" style="height: 6px;">
                             <div class="progress-bar @(isDayFull ? "bg-success" : "bg-primary")"
                                  role="progressbar"
-                                 style="width: @progressPercentage%;"
+                                 style="width: @(progressPercentageStyle)%;"
                                  aria-valuenow="@progressPercentage"
                                  aria-valuemin="0"
                                  aria-valuemax="100">
