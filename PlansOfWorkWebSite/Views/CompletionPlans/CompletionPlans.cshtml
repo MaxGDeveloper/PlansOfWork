@@ -1,7 +1,76 @@
-﻿@using PlansOfWorkWebSite.Models.AddPlan
+﻿@using PlansOfWorkWebSite.Models.CompletionPlans
+@using PlansOfWorkWebSite.Models.DTOs
 
 @{
+    @model CompletionPlansViewModel;
     ViewData["Title"] = "Заполнение планов работ";
+    // формируем value для input type=month: "YYYY-MM"
+    string currentMonthValue = $"{Model.SelectedYear}-{Model.SelectedMonth.ToString().PadLeft(2, '0')}";
 }
 
 <h2 class="text-center">Страница заполнения планов</h2>
+
+@if (!string.IsNullOrEmpty(Model.ErrorText))
+{
+    <div class="alert alert-danger text-center" role="alert">
+        Произошла ошибка: @Model.ErrorText
+    </div>
+}
+else
+{
+    <div class="d-flex">
+        <aside style="flex: 1">
+            <div class="row mb-3">
+                <div class="col-auto">
+                    <label for="monthPicker" style="margin-left: 5px">Выберите месяц</label>
+                    <input id="monthPicker" type="month" value="@currentMonthValue" class="form-control" />
+                </div>
+                <div class="col-auto align-self-end">
+                    <button id="reloadBtn" class="btn btn-primary">Загрузить</button>
+                </div>
+            </div>
+
+            @foreach (WorkerTaskDto task in Model.ActiveTaskList)
+            {
+                <div class="d-flex flex-column gap-2 p-2 border rounded">
+                    <strong>@task.TaskTitle</strong>
+                    <div class="d-flex gap-2 align-items-center flex-wrap">
+                        <p class="small m-0">Коэффициент выполнения:</p>
+                        <p class="small m-0">@task.CompletionRate</p>
+                    </div>
+                </div>
+            }
+        </aside>
+        <div style="flex: 4">
+            <div class="d-flex flex-wrap gap-2">
+                @for (int day = 1; day <= Model.DaysInMonth; day++)
+                {
+                    DateOnly currentDay = new DateOnly(Model.SelectedYear, Model.SelectedMonth, day);
+                    List<MarkOfPlanDto> dayPlans = Model.GetPlansForDay(currentDay);
+
+                    <div class="card mb-3">
+                        <h5 class="card-header">День: @currentDay.ToString("dd.MM.yyyy")</h5>
+                        <div class="card-body">
+                            @if (dayPlans.Any())
+                            {
+                                <ul>
+                                    @foreach (var plan in dayPlans)
+                                    {
+                                        <li>
+                                            <strong>@plan.Description</strong> - @plan.HoursSpent часов
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p>Работ на текущий день не было</p>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
