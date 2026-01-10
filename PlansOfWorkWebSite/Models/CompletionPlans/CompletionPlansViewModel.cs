@@ -10,13 +10,13 @@ public class CompletionPlansViewModel
 
     public int DaysInMonth => DateTime.DaysInMonth(SelectedYear, SelectedMonth);
 
-    public List<WorkerTaskDto> ActiveTaskList { get; set; } = new();
-
-    public List<MarkOfPlanDto> CurrentMarksOfPlan { get; set; } = new();
-
     public int WorkerId { get; set; }
 
     public string? ErrorText { get; set; }
+
+    public List<WorkerTaskDto> TaskList { get; set; } = new();
+
+    public List<MarkOfPlanDto> CurrentMarksOfPlan { get; set; } = new();
 
     public List<MarkOfPlanDto> GetPlansForDay(DateOnly date)
     {

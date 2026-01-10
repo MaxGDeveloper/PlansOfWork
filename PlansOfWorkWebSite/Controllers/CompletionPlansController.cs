@@ -29,9 +29,9 @@ public class CompletionPlansController : Controller
         try
         {
             // Получение списка активных задач
-            authResponse = await client.GetAsync($"activetasks?workerId={id}");
+            authResponse = await client.GetAsync($"historytasks?workerId={id}&year={viewModel.SelectedYear}&month={viewModel.SelectedMonth}");
 
-            viewModel.ActiveTaskList = await authResponse.Content.ReadFromJsonAsync<List<WorkerTaskDto>>() ?? [];
+            viewModel.TaskList = await authResponse.Content.ReadFromJsonAsync<List<WorkerTaskDto>>() ?? [];
 
             // Получение списка всех описаний выполнения работ за стандартный период
             authResponse = await client.GetAsync($"allmarksofplan?year={viewModel.SelectedYear}&month={viewModel.SelectedMonth}&workerId={id}");
@@ -47,19 +47,5 @@ public class CompletionPlansController : Controller
         }
 
         return View("CompletionPlans", viewModel);
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> GetMonthData(int year, int month, int workerId)
-    {
-        HttpClient client = _httpClientFactory.CreateClient("Api");
-
-        HttpResponseMessage authResponse;
-
-        authResponse = await client.GetAsync($"allmarksofplan?year={year}&month={month}&workerId={workerId}");
-
-        List<MarkOfPlanDto> allMarksOfPlan = await authResponse.Content.ReadFromJsonAsync<List<MarkOfPlanDto>>() ?? [];
-
-        return Json(allMarksOfPlan);
     }
 }

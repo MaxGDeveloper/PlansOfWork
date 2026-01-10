@@ -1,400 +1,121 @@
 ﻿@model PlansOfWorkWebSite.Models.CompletionPlans.CompletionPlansViewModel
-@using System.Text.Json
 
 @{
     ViewData["Title"] = "Заполнение планов работ";
+    // value для <input type="month"> в формате YYYY-MM
     string currentMonthValue = $"{Model.SelectedYear}-{Model.SelectedMonth.ToString().PadLeft(2, '0')}";
-    var workerId = Model.WorkerId;
 }
 
 <h2 class="text-center mb-3">Заполнение планов — @Model.SelectedMonth.ToString().PadLeft(2, '0') / @Model.SelectedYear</h2>
 
 @if (!string.IsNullOrEmpty(Model.ErrorText))
 {
-    <div class="alert alert-danger text-center" role="alert">
-        Произошла ошибка: @Model.ErrorText
-    </div>
+    <div class="alert alert-danger text-center">@Model.ErrorText</div>
 }
-else
-{
-    <div class="row">
-        <!-- Sidebar -->
-        <aside class="col-12 col-lg-3 mb-3">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <label for="monthPicker" class="form-label">Выберите месяц</label>
-                    <div class="d-flex gap-2 mb-3">
-                        <input id="monthPicker" type="month" value="@currentMonthValue" class="form-control" />
-                        <button id="reloadBtn" class="btn btn-primary">Загрузить</button>
-                    </div>
 
-                    <h6 class="mb-2">Активные задачи</h6>
-                    @if (Model.ActiveTaskList?.Any() ?? false)
-                    {
-                        <div class="d-flex flex-column gap-2">
-                            @foreach (var task in Model.ActiveTaskList)
-                            {
-                                <div class="p-2 border rounded" style="background:#fbfbfb;">
-                                    <div class="fw-semibold">@task.TaskTitle</div>
-                                    <div class="small text-muted">Коэф.: @task.CompletionRate</div>
-                                </div>
-                            }
+<div class="row">
+    <aside class="col-12 col-lg-3 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <!-- Форма GET: отправляем на FillPlans с id = Model.WorkerId -->
+                <form method="get"
+                      asp-action="FillPlans"
+                      asp-controller="CompletionPlans"
+                      asp-route-id="@Model.WorkerId"
+                      class="d-flex gap-2">
+                    <input id="monthPicker" type="month" value="@currentMonthValue" class="form-control" />
+                    <button id="reloadBtn" type="submit" class="btn btn-primary">Загрузить</button>
+                </form>
+
+                <hr />
+
+                <h6>Список задач:</h6>
+                @if (Model.TaskList?.Any() ?? false)
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var task in Model.TaskList)
+                        {
+                            <div class="p-2 border rounded" style="background:#fbfbfb;">
+                                <div class="fw-semibold">@task.TaskTitle</div>
+                                <div class="small text-muted">Коэф.: @task.CompletionRate</div>
+                                <div>Статус: @task.EmployeeTaskStatus</div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-muted small">Нет активных задач</div>
+                }
+            </div>
+        </div>
+    </aside>
+
+    <main class="col-12 col-lg-9">
+        <div class="d-flex flex-wrap gap-3">
+            @for (int day = 1; day <= Model.DaysInMonth; day++)
+            {
+                var currentDay = new DateOnly(Model.SelectedYear, Model.SelectedMonth, day);
+                var dayPlans = Model.GetPlansForDay(currentDay);
+
+                <div class="card mb-3" style="width: 18rem;">
+                    <h5 class="card-header">День: @currentDay.ToString("dd.MM.yyyy")</h5>
+                    <div class="card-body d-flex flex-column">
+                        @if (dayPlans.Any())
+                        {
+                            <ul class="list-unstyled mb-0" style="max-height:160px; overflow:auto;">
+                                @foreach (var plan in dayPlans)
+                                {
+                                    <li class="mb-2">
+                                        <div class="fw-semibold">@plan.Description</div>
+                                        <div class="small text-muted">@plan.HoursSpent.ToString("0.##") ч.</div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-0">Работ на текущий день не было</p>
+                        }
+
+                        <div class="mt-3 d-flex gap-2">
+                            <!-- кнопки добавления/удаления можно подключить позже -->
+                            <button class="btn btn-sm btn-outline-primary" disabled title="Будет работать после серверного API">Добавить</button>
+                            <button class="btn btn-sm btn-outline-danger" disabled title="Будет работать после серверного API">Удалить</button>
                         </div>
-                    }
-                    else
-                    {
-                        <div class="text-muted small">Нет активных задач</div>
-                    }
-
-                    <hr />
-
-                    <div class="small text-muted">
-                        Примечание: добавление/удаление пока работает только в интерфейсе — подключим серверные операции после реализации API.
                     </div>
                 </div>
-            </div>
-        </aside>
-
-        <!-- Main content: карточки по дням -->
-        <main class="col-12 col-lg-9">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <div>
-                    <span class="text-muted">Работник ID:</span> <strong>@workerId</strong>
-                </div>
-                <div>
-                    <span class="text-muted">Итого за месяц:</span>
-                    <span id="monthTotalBadge" class="badge bg-secondary">0 ч.</span>
-                </div>
-            </div>
-
-            <div id="cardsGrid" class="cards-grid">
-                <!-- Карточки будут отрисованы JS -->
-            </div>
-        </main>
-    </div>
-}
-
-<!-- Modal: добавить пункт (локально) -->
-<div class="modal fade" id="addPlanModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <form id="addPlanForm" class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Добавить пункт — <span id="modalDateLabel"></span></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
-            </div>
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label">Описание</label>
-                    <input id="newDesc" class="form-control" required maxlength="500" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Часы</label>
-                    <input id="newHours" type="number" step="0.25" min="0" class="form-control" required />
-                </div>
-                <div id="addPlanAlert" class="alert d-none" role="alert"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                <button type="submit" class="btn btn-primary">Добавить</button>
-            </div>
-        </form>
-    </div>
+            }
+        </div>
+    </main>
 </div>
-
-<style>
-    /* Сетка карточек: гибкая, равномерные карточки */
-    .cards-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 1rem;
-    }
-
-    .day-card {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-    }
-
-        .day-card .card-body {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-    .plans-list {
-        list-style: none;
-        padding-left: 0;
-        margin: 0;
-        overflow: auto;
-        max-height: 180px;
-    }
-
-    .plan-item {
-        display: flex;
-        justify-content: space-between;
-        gap: 0.5rem;
-        padding: 0.4rem 0.2rem;
-        border-bottom: 1px solid rgba(0,0,0,0.05);
-    }
-
-        .plan-item .desc {
-            font-size: 0.95rem;
-        }
-
-        .plan-item .hours {
-            white-space: nowrap;
-            font-weight: 600;
-        }
-</style>
 
 @section Scripts {
     <script>
-        (() => {
-            const workerId = @Model.WorkerId;
-            const initialYear = @Model.SelectedYear;
-            const initialMonth = @Model.SelectedMonth;
-
-            const apiUrl = '@Url.Action("GetMonthData", "CompletionPlans")';
-
+        (function () {
+            const form = document.querySelector('form');
             const monthPicker = document.getElementById('monthPicker');
-            const reloadBtn = document.getElementById('reloadBtn');
-            const cardsGrid = document.getElementById('cardsGrid');
-            const monthTotalBadge = document.getElementById('monthTotalBadge');
 
-            // Modal elements
-            const addPlanModalEl = document.getElementById('addPlanModal');
-            const bootstrapModal = new bootstrap.Modal(addPlanModalEl);
-            const modalDateLabel = document.getElementById('modalDateLabel');
-            const addForm = document.getElementById('addPlanForm');
-            const newDesc = document.getElementById('newDesc');
-            const newHours = document.getElementById('newHours');
-            const addPlanAlert = document.getElementById('addPlanAlert');
+            form.addEventListener('submit', () => {
+                const val = monthPicker.value; // YYYY-MM
+                if (!val) return;
 
-            // Data store: day -> [marks]
-            let monthData = {};
+                const [year, month] = val.split('-');
 
-            // Parse input[type=month] value
-            function parseMonthValue(val) {
-                if (!val) {
-                    const now = new Date();
-                    return { year: now.getFullYear(), month: now.getMonth() + 1 };
-                }
-                const parts = val.split('-');
-                return { year: parseInt(parts[0],10), month: parseInt(parts[1],10) };
-            }
-
-            // Safe parse of WorkDate from server
-            function getDayFromWorkDate(workDate) {
-                // workDate may be "YYYY-MM-DD" or include time; or object
-                if (!workDate) return null;
-                if (typeof workDate === 'string') {
-                    const d = workDate.split('T')[0]; // keep date part
-                    const parts = d.split('-');
-                    if (parts.length >= 3) return parseInt(parts[2], 10);
-                    return null;
-                }
-                // fallback: try Date constructor
-                try {
-                    const dt = new Date(workDate);
-                    if (!isNaN(dt)) return dt.getDate();
-                } catch (e) {}
-                return null;
-            }
-
-            // Load data from server
-            async function loadMonth(year, month) {
-                monthData = {}; // reset
-                cardsGrid.innerHTML = `<div class="text-center text-muted py-4">Загрузка...</div>`;
-                try {
-                    const resp = await fetch(`${apiUrl}?year=${year}&month=${month}&workerId=${workerId}`);
-                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    const arr = await resp.json();
-
-                    // group by day
-                    for (const item of arr) {
-                        const day = getDayFromWorkDate(item.workDate ?? item.WorkDate ?? item.Workdate);
-                        if (!day) continue;
-                        if (!monthData[day]) monthData[day] = [];
-                        // Normalize: keep description, hoursSpent, raw workDate
-                        monthData[day].push({
-                            description: item.description ?? item.Description ?? '',
-                            hours: Number(item.hoursSpent ?? item.HoursSpent ?? 0),
-                            raw: item
-                        });
-                    }
-                    renderCards(year, month);
-                } catch (e) {
-                    cardsGrid.innerHTML = `<div class="alert alert-danger">Ошибка загрузки данных: ${e.message}</div>`;
-                    monthTotalBadge.textContent = '0 ч.';
-                    console.error(e);
-                }
-            }
-
-            // Compute totals
-            function computeMonthTotal() {
-                let total = 0;
-                for (const day in monthData) {
-                    for (const p of monthData[day]) total += Number(p.hours) || 0;
-                }
-                return total;
-            }
-
-            // Render grid of day-cards
-            function renderCards(year, month) {
-                const daysInMonth = new Date(year, month, 0).getDate();
-                const fragment = document.createDocumentFragment();
-
-                for (let d = 1; d <= daysInMonth; d++) {
-                    const div = document.createElement('div');
-                    div.className = 'card day-card shadow-sm';
-
-                    const header = document.createElement('div');
-                    header.className = 'card-header d-flex justify-content-between align-items-center';
-                    header.innerHTML = `<div class="fw-semibold">День ${String(d).padStart(2,'0')}.${String(month).padStart(2,'0')}.${year}</div>
-                                        <div class="small text-muted" id="day-total-${d}">0 ч.</div>`;
-
-                    const body = document.createElement('div');
-                    body.className = 'card-body';
-
-                    const list = document.createElement('ul');
-                    list.className = 'plans-list mb-2';
-
-                    const items = monthData[d] || [];
-                    if (items.length) {
-                        for (const it of items) {
-                            const li = document.createElement('li');
-                            li.className = 'plan-item';
-                            li.innerHTML = `<div class="desc">${escapeHtml(it.description)}</div>
-                                            <div class="hours">${Number(it.hours).toFixed(2)} ч.</div>`;
-                            list.appendChild(li);
-                        }
-                    } else {
-                        const p = document.createElement('div');
-                        p.className = 'text-muted small';
-                        p.textContent = 'Работ на текущий день не было';
-                        body.appendChild(p);
-                    }
-
-                    // Add button (adds locally)
-                    const controls = document.createElement('div');
-                    controls.className = 'd-flex justify-content-end mt-2';
-                    const addBtn = document.createElement('button');
-                    addBtn.className = 'btn btn-sm btn-outline-primary';
-                    addBtn.textContent = 'Добавить';
-                    addBtn.addEventListener('click', () => openAddModal(year, month, d));
-                    controls.appendChild(addBtn);
-
-                    body.appendChild(list);
-                    body.appendChild(controls);
-
-                    div.appendChild(header);
-                    div.appendChild(body);
-
-                    fragment.appendChild(div);
-
-                    // update day total
-                    const dayTotal = items.reduce((s,i) => s + (Number(i.hours)||0), 0);
-                    // set value in header small text
-                    // find element by id (we set it with id `day-total-d`) - but header is not in DOM yet, so set after append
-                    // but easier: set innerHTML now
-                    header.querySelector(`#day-total-${d}`)?.innerText; // no-op to silence linter
-                    // We'll set by selecting last child after appending to fragment
-                }
-
-                // replace grid
-                cardsGrid.innerHTML = '';
-                cardsGrid.appendChild(fragment);
-
-                // Now update day totals elements
-                for (let d = 1; d <= daysInMonth; d++) {
-                    const items = monthData[d] || [];
-                    const dayTotal = items.reduce((s,i) => s + (Number(i.hours)||0), 0);
-                    const el = document.getElementById(`day-total-${d}`);
-                    if (el) el.textContent = `${dayTotal.toFixed(2)} ч.`;
-                    // if element not found (because header id didn't render), try to find within grid by header text
-                    if (!el) {
-                        const headers = cardsGrid.querySelectorAll('.card-header');
-                        // find header that contains exact date
-                        const dateText = `День ${String(d).padStart(2,'0')}.${String(parseMonthValue(monthPicker.value).month).padStart(2,'0')}.${parseMonthValue(monthPicker.value).year}`;
-                        for (const h of headers) {
-                            if (h.textContent.includes(dateText)) {
-                                const small = h.querySelector('.small');
-                                if (small) small.textContent = `${dayTotal.toFixed(2)} ч.`;
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                // month total
-                const monthTotal = computeMonthTotal();
-                monthTotalBadge.textContent = `${monthTotal.toFixed(2)} ч.`;
-            }
-
-            // escape
-            function escapeHtml(text) {
-                return String(text || '')
-                    .replaceAll('&','&amp;')
-                    .replaceAll('<','&lt;')
-                    .replaceAll('>','&gt;')
-                    .replaceAll('"','&quot;')
-                    .replaceAll("'",'&#039;');
-            }
-
-            // Modal logic: add local plan
-            let pendingAddDate = null;
-            function openAddModal(year, month, day) {
-                pendingAddDate = { year, month, day };
-                modalDateLabel.textContent = `${String(day).padStart(2,'0')}.${String(month).padStart(2,'0')}.${year}`;
-                newDesc.value = '';
-                newHours.value = '';
-                addPlanAlert.classList.add('d-none');
-                bootstrapModal.show();
-            }
-
-            addForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const desc = newDesc.value.trim();
-                const hours = parseFloat(newHours.value) || 0;
-                if (!desc) {
-                    showAddAlert('Описание обязательно', 'danger');
-                    return;
-                }
-                if (hours < 0) {
-                    showAddAlert('Часы должны быть >= 0', 'danger');
-                    return;
-                }
-                const day = pendingAddDate.day;
-                if (!monthData[day]) monthData[day] = [];
-                monthData[day].push({ description: desc, hours: hours, raw: null });
-                bootstrapModal.hide();
-                // re-render current view (read year/month from picker)
-                const { year, month } = parseMonthValue(monthPicker.value);
-                renderCards(year, month);
-                showAddAlert('Пункт добавлен локально. Подключи серверный API для сохранения.', 'success', 2500);
+                addHidden('year', year);
+                addHidden('month', month);
             });
 
-            function showAddAlert(message, type = 'info', timeout = 2000) {
-                addPlanAlert.textContent = message;
-                addPlanAlert.className = `alert alert-${type}`;
-                addPlanAlert.classList.remove('d-none');
-                if (timeout) {
-                    setTimeout(() => addPlanAlert.classList.add('d-none'), timeout);
+            function addHidden(name, value) {
+                let input = document.querySelector(`input[name="${name}"]`);
+                if (!input) {
+                    input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    document.querySelector('form').appendChild(input);
                 }
+                input.value = value;
             }
-
-            // Events
-            reloadBtn.addEventListener('click', () => {
-                const { year, month } = parseMonthValue(monthPicker.value);
-                loadMonth(year, month);
-            });
-
-            // initial load using server-provided year/month (fall back to picker)
-            (function init() {
-                const parsed = parseMonthValue(monthPicker.value);
-                loadMonth(parsed.year, parsed.month);
-            })();
-
         })();
     </script>
 }
