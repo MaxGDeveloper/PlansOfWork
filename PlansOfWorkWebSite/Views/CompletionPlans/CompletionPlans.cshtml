@@ -372,23 +372,15 @@
         position: static;
     }
 
-    @@media (min-width: 992px) {
-        .sticky-top-lg {
-            position: sticky;
-            top: 1.5rem;
-            z-index: 1000;
-        }
-    }
-
     /* Общие стили */
     .hover-shadow {
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-        .hover-shadow:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
-        }
+    .hover-shadow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+    }
 
     .hover-light:hover {
         background-color: rgba(0, 0, 0, 0.02);
@@ -402,12 +394,20 @@
         transition: all 0.2s ease;
     }
 
-        .hover-shadow-sm:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
-        }
+    .hover-shadow-sm:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
 
     /* Адаптивные улучшения */
+    @@media (min-width: 1024px) {
+        .sticky-top-lg {
+            position: sticky;
+            top: 1.5rem;
+            z-index: 1000;
+        }
+    }
+
     @@media (max-width: 768px) {
         .card-header .fs-5 {
             font-size: 1.1rem !important;
@@ -433,23 +433,23 @@
         scrollbar-color: #dee2e6 transparent;
     }
 
-        .overflow-auto::-webkit-scrollbar {
-            width: 6px;
-        }
+    .overflow-auto::-webkit-scrollbar {
+        width: 6px;
+    }
 
-        .overflow-auto::-webkit-scrollbar-track {
-            background: #f8f9fa;
-            border-radius: 3px;
-        }
+    .overflow-auto::-webkit-scrollbar-track {
+        background: #f8f9fa;
+        border-radius: 3px;
+    }
 
-        .overflow-auto::-webkit-scrollbar-thumb {
-            background: #dee2e6;
-            border-radius: 3px;
-        }
+    .overflow-auto::-webkit-scrollbar-thumb {
+        background: #dee2e6;
+        border-radius: 3px;
+    }
 
-            .overflow-auto::-webkit-scrollbar-thumb:hover {
-                background: #adb5bd;
-            }
+    .overflow-auto::-webkit-scrollbar-thumb:hover {
+        background: #adb5bd;
+    }
 
     /* Адаптивная высота для aside */
     @@media (max-height: 700px) {
