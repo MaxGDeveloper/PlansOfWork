@@ -351,8 +351,10 @@
                     <label class="form-label">Задача</label>
                     <select class="form-select">
                         <option selected disabled>Выберите задачу</option>
-                        <option>Задача 1</option>
-                        <option>Задача 2</option>
+                        @foreach (var task in Model.TaskList)
+                        {
+                            <option>@task.TaskTitle</option>
+                        }
                     </select>
                 </div>
                 <div class="mb-3">
@@ -383,10 +385,10 @@
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-        .hover-shadow:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
-        }
+    .hover-shadow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+    }
 
     .hover-light:hover {
         background-color: rgba(0, 0, 0, 0.02);
