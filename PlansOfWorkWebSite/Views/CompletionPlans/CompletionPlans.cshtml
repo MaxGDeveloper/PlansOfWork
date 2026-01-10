@@ -35,10 +35,13 @@
                     <div class="d-flex flex-column gap-2">
                         @foreach (var task in Model.TaskList)
                         {
+                            double countTaskHours = task.CompletionRate * Model.HoursInMonth;
+
                             <div class="p-2 border rounded" style="background:#fbfbfb;">
                                 <div class="fw-semibold">@task.TaskTitle</div>
                                 <div class="small text-muted">Коэф.: @task.CompletionRate</div>
                                 <div>Статус: @task.EmployeeTaskStatus</div>
+                                <div>Заполнено: @task.CountFilledHoursForTask из @countTaskHours</div>
                             </div>
                         }
                     </div>
