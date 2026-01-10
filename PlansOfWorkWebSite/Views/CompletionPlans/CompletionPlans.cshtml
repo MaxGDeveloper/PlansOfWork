@@ -122,94 +122,143 @@
         </div>
     </aside>
     <main class="col-12 col-lg-9">
-        <div class="d-flex flex-column gap-3">
-
+        <div class="d-flex flex-column gap-4">
             @for (int day = 1; day <= Model.DaysInMonth; day++)
             {
                 var currentDay = new DateOnly(Model.SelectedYear, Model.SelectedMonth, day);
                 var dayPlans = Model.GetPlansForDay(currentDay);
-
-                // дизайн: позже заменишь реальной логикой
                 double filledHours = dayPlans.Sum(p => p.HoursSpent);
                 bool isDayFull = filledHours >= 8;
+                bool isToday = currentDay == DateOnly.FromDateTime(DateTime.Today);
+                double progressPercentage = Math.Min((filledHours / 8) * 100, 100);
 
-                <div class="card shadow-sm">
-
-                    <!-- ШАПКА ДНЯ -->
-                    <div class="card-header d-flex justify-content-between align-items-center py-2">
-
-                        <div>
-                            <div class="fw-semibold">
-                                @currentDay.ToString("dd.MM.yyyy")
+                <div class="card border-0 shadow-sm hover-shadow transition-all overflow-hidden @(isToday ? "border-start border-4 border-primary" : "")">
+                    <!-- ЗАГОЛОВОК С ПРОГРЕССОМ -->
+                    <div class="card-header bg-light bg-gradient py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="d-flex flex-column">
+                                    <span class="fs-5 fw-bold text-dark">
+                                        @currentDay.Day
+                                        @if (isToday)
+                                        {
+                                            <span class="badge bg-primary ms-2 fs-7">Сегодня</span>
+                                        }
+                                    </span>
+                                    <span class="text-muted fs-7">
+                                        @currentDay.ToString("dddd", new System.Globalization.CultureInfo("ru-RU"))
+                                    </span>
+                                </div>
                             </div>
-                            <div class="small text-muted">
-                                @currentDay.ToString("dddd", new System.Globalization.CultureInfo("ru-RU"))
+
+                            <div class="d-flex flex-column align-items-end">
+                                <span class="fw-semibold @(isDayFull ? "text-success" : "text-secondary")">
+                                    @filledHours.ToString("0.##") / 8 ч.
+                                </span>
+                                <span class="text-muted fs-7">
+                                    @currentDay.ToString("MMMM yyyy", new System.Globalization.CultureInfo("ru-RU"))
+                                </span>
                             </div>
                         </div>
 
-                        <span class="badge @(isDayFull ? "bg-success" : "bg-secondary")">
-                            @filledHours.ToString("0.##") / 8 ч.
-                        </span>
+                        <!-- ПРОГРЕСС-БАР -->
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar @(isDayFull ? "bg-success" : "bg-primary")"
+                                 role="progressbar"
+                                 style="width: @progressPercentage%;"
+                                 aria-valuenow="@progressPercentage"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- СПИСОК РАБОТ -->
+                    <!-- ТЕЛО КАРТОЧКИ С РАБОТАМИ -->
                     <div class="card-body p-0">
                         @if (dayPlans.Any())
                         {
-                            <ul class="list-group list-group-flush">
+                            <div class="list-group list-group-flush">
                                 @foreach (var plan in dayPlans)
                                 {
-                                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div class="list-group-item border-0 px-4 py-3 d-flex align-items-center gap-3 hover-light">
+                                        <div class="d-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-2"
+                                             style="width: 40px; height: 40px;">
+                                            <i class="bi bi-check-circle text-primary"></i>
+                                        </div>
 
-                                        <div>
-                                            <div class="fw-semibold">
-                                                @plan.Description
-                                            </div>
-                                            <div class="small text-muted">
-                                                @plan.HoursSpent.ToString("0.##") ч.
+                                        <div class="flex-grow-1">
+                                            <h6 class="fw-semibold mb-1">@plan.Description</h6>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="badge bg-light text-dark border">
+                                                    <i class="bi bi-clock me-1"></i>@plan.HoursSpent.ToString("0.##") ч.
+                                                </span>
+                                                @if (!string.IsNullOrEmpty(plan.Description))
+                                                {
+                                                    <span class="badge bg-info bg-opacity-10 text-info border border-info">
+                                                        @plan.Description
+                                                    </span>
+                                                }
                                             </div>
                                         </div>
 
-                                        <!-- КНОПКИ ДЕЙСТВИЙ -->
-                                        <div class="btn-group btn-group-sm">
-                                            <button class="btn btn-outline-secondary"
+                                        <div class="btn-group">
+                                            <button class="btn btn-sm btn-outline-secondary rounded-circle"
                                                     title="Редактировать"
+                                                    style="width: 32px; height: 32px;"
                                                     disabled>
                                                 <i class="bi bi-pencil"></i>
                                             </button>
-                                            <button class="btn btn-outline-danger"
+                                            <button class="btn btn-sm btn-outline-danger rounded-circle"
                                                     title="Удалить"
+                                                    style="width: 32px; height: 32px;"
                                                     disabled>
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </div>
-
-                                    </li>
+                                    </div>
                                 }
-                            </ul>
+                            </div>
                         }
                         else
                         {
-                            <div class="p-3 text-muted small fst-italic">
-                                Работы за день не указаны
+                            <div class="text-center py-5 px-3">
+                                <div class="mb-3">
+                                    <i class="bi bi-calendar-x text-muted" style="font-size: 2rem;"></i>
+                                </div>
+                                <p class="text-muted mb-0">Нет запланированных работ</p>
+                                <p class="text-muted small">Добавьте задачи на этот день</p>
                             </div>
                         }
                     </div>
 
-                    <!-- НИЖНЯЯ КНОПКА -->
-                    <div class="card-footer text-end bg-white">
-                        <button class="btn btn-sm btn-outline-primary"
-                                @(isDayFull ? "disabled" : "")
-                                data-bs-toggle="modal"
-                                data-bs-target="#createPlanModal"
-                                title="Добавить работу">
-                            <i class="bi bi-plus-circle me-1"></i>
-                            Добавить работу
-                        </button>
+                    <!-- ФУТЕР С КНОПКОЙ ДОБАВЛЕНИЯ -->
+                    <div class="card-footer bg-white border-top-0 pt-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted small">
+                                @dayPlans.Count() @GetTaskWord(dayPlans.Count())
+                            </div>
+                            <button class="btn btn-primary btn-sm rounded-pill px-3"
+                                    @(isDayFull ? "disabled" : "")
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#createPlanModal"
+                                    title="Добавить работу">
+                                <i class="bi bi-plus-circle me-1"></i>
+                                Добавить задачу
+                            </button>
+                        </div>
                     </div>
                 </div>
             }
         </div>
+
+        @functions {
+            string GetTaskWord(int count)
+            {
+                if (count % 10 == 1 && count % 100 != 11) return "задача";
+                if (count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 10 || count % 100 >= 20)) return "задачи";
+                return "задач";
+            }
+        }
     </main>
 
     <div class="modal fade" id="createPlanModal" tabindex="-1">
@@ -261,9 +310,30 @@
             </div>
         </div>
     </div>
-
-
 </div>
+
+<style>
+    .hover-shadow {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .hover-shadow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+        }
+
+    .hover-light:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+
+    .border-info {
+        border-color: #0dcaf0 !important;
+    }
+</style>
 
 @section Scripts {
     <script>
