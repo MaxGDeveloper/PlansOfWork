@@ -346,30 +346,40 @@
                 <h5 class="modal-title">Добавить работу</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label">Задача</label>
-                    <select class="form-select">
-                        <option selected disabled>Выберите задачу</option>
-                        @foreach (var task in Model.TaskList)
-                        {
-                            <option>@task.TaskTitle</option>
-                        }
-                    </select>
+            <form method="post" asp-action="AddPlan" asp-controller="CompletionPlans">
+                <div class="modal-body">
+                    <input type="hidden" name="WorkerId" value="@Model.WorkerId" />
+                    <input type="hidden" name="DateOfAddMark" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Задача</label>
+                        <select class="form-select" name="TaskId" required>
+                            <option value="" selected disabled>Выберите задачу</option>
+                            @foreach (var task in Model.TaskList)
+                            {
+                                <option value="@task.RnTask">@task.TaskTitle</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Описание работы</label>
+                        <textarea class="form-control" name="Description" rows="3"
+                                  placeholder="Краткое описание выполненной работы" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Часы (макс. 8)</label>
+                        <input type="number" class="form-control" name="HoursSpent"
+                               min="0.25" max="8" step="0.25" value="1" required />
+                    </div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Описание работы</label>
-                    <textarea class="form-control" rows="3" placeholder="Краткое описание выполненной работы"></textarea>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Часы (макс. 8)</label>
-                    <input type="number" class="form-control" min="0.25" max="8" step="0.25" />
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
-                <button class="btn btn-primary" disabled>Сохранить</button>
-            </div>
+            </form>
         </div>
     </div>
 </div>
@@ -385,10 +395,10 @@
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .hover-shadow:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
-    }
+        .hover-shadow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+        }
 
     .hover-light:hover {
         background-color: rgba(0, 0, 0, 0.02);
@@ -480,5 +490,47 @@
                 input.value = value;
             }
         })();
+
+        document.querySelector('#createPlanModal form').addEventListener('submit', function(e) {
+            const form = e.target;
+            const taskSelect = form.querySelector('[name="TaskId"]');
+            const description = form.querySelector('[name="Description"]');
+            const hours = form.querySelector('[name="HoursSpent"]');
+
+            let isValid = true;
+
+            // Сбрасываем предыдущие ошибки
+            form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+
+            // Проверяем задачу
+            if (!taskSelect.value) {
+                taskSelect.classList.add('is-invalid');
+                isValid = false;
+            }
+
+            // Проверяем описание
+            if (!description.value.trim()) {
+                description.classList.add('is-invalid');
+                isValid = false;
+            }
+
+            // Проверяем часы
+            const hoursValue = parseFloat(hours.value);
+            if (isNaN(hoursValue) || hoursValue <= 0 || hoursValue > 8) {
+                hours.classList.add('is-invalid');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+
+        // Сброс ошибок при изменении
+        document.querySelectorAll('#createPlanModal .form-control, #createPlanModal .form-select').forEach(input => {
+            input.addEventListener('input', function() {
+                this.classList.remove('is-invalid');
+            });
+        });
     </script>
 }

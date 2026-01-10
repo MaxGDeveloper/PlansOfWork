@@ -48,4 +48,40 @@ public class CompletionPlansController : Controller
 
         return View("CompletionPlans", viewModel);
     }
+
+    [HttpPost]
+    public async Task<IActionResult> AddPlan(int workerId, int taskId, DateOnly dateOfAddMark, double hoursSpent, string description)
+    {
+        HttpClient client = _httpClientFactory.CreateClient("Api");
+
+        HttpResponseMessage response;
+
+        try
+        {
+            // Формируем URL для API
+            var apiUrl = $"createmarkforplan?" +
+                        $"workerId={workerId}" +
+                        $"&taskId={taskId}" +
+                        $"&dateOfAddMark={dateOfAddMark:yyyy-MM-dd}" +
+                        $"&hoursSpent={hoursSpent}" +
+                        $"&description={Uri.EscapeDataString(description)}";
+
+            // Отправляем запрос к API
+            response = await client.PostAsync(apiUrl, null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                // Успешно - обновляем страницу
+                return RedirectToAction("FillPlans", new { id = workerId });
+            }
+            else
+            {
+                return View("CompletionPlans", new CompletionPlansViewModel() { ErrorText = "Ошибка при обращении к апи"});
+            }
+        }
+        catch (Exception ex)
+        {
+            return View("CompletionPlans", new CompletionPlansViewModel() { ErrorText = ex.Message });
+        }
+    }
 }
