@@ -304,7 +304,10 @@
                                                           asp-controller="CompletionPlans"
                                                           method="post"
                                                           onsubmit="return confirm('Удалить запись?')">
-                                                        <input type="hidden" name="planId" value="@plan.RnDaily" />
+                                                        <input type="hidden" name="workId" value="@plan.RnDaily" />
+                                                        <input type="hidden" name="selectedYear" value="@Model.SelectedYear" />
+                                                        <input type="hidden" name="selectedMonth" value="@Model.SelectedMonth" />
+                                                        <input type="hidden" name="workerId" value="@Model.WorkerId" />
                                                         <button class="btn btn-sm btn-danger rounded-circle" style="width: 35px; height: 35px;">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -378,7 +381,7 @@
                     <div class="mb-3">
                         <label class="form-label">Задача</label>
                         <select class="form-select" name="TaskId" id="taskSelect" required>
-                            <option value="" disabled>Выберите задачу</option>
+                            <option value="" selected disabled>Выберите задачу</option>
                             @foreach (var task in Model.TaskList)
                             {
                                 <option value="@task.RnTask">@task.TaskTitle</option>

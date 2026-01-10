@@ -76,7 +76,7 @@ public class CompletionPlansController : Controller
             }
             else
             {
-                return View("CompletionPlans", new CompletionPlansViewModel() { ErrorText = "Ошибка при обращении к апи"});
+                return View("CompletionPlans", new CompletionPlansViewModel() { ErrorText = "Ошибка при обращении к апи" });
             }
         }
         catch (Exception ex)
@@ -88,14 +88,52 @@ public class CompletionPlansController : Controller
     [HttpPost]
     public async Task<IActionResult> UpdatePlan(int planId, int workerId, int taskId, DateOnly dateOfAddMark, double hoursSpent, string description)
     {
-        // update
-        return RedirectToAction("Index");
+        HttpClient client = _httpClientFactory.CreateClient("Api");
+
+        HttpResponseMessage response;
+
+        return Ok();
     }
 
     [HttpPost]
-    public async Task<IActionResult> DeletePlan(int planId)
+    public async Task<IActionResult> DeletePlan(int workId, int selectedYear, int selectedMonth, int workerId)
     {
-        // delete
-        return RedirectToAction("Index");
+        HttpClient client = _httpClientFactory.CreateClient("Api");
+
+        HttpResponseMessage response;
+
+        try
+        {
+            // Отправляем запрос к API
+            response = await client.DeleteAsync($"deletemarkforplan?rnDaily={workId}");
+
+            string responseContent = await response.Content.ReadAsStringAsync();
+
+            if (responseContent == "Запись успешно удалена")
+            {
+                // Успешно - обновляем страницу
+                return RedirectToAction("FillPlans", new { id = workerId, year = selectedYear, month = selectedMonth });
+            }
+            else
+            {
+                return View("CompletionPlans", new CompletionPlansViewModel() 
+                { 
+                    ErrorText = "Ошибка при обращении к апи", 
+                    WorkerId = workerId, 
+                    SelectedYear = selectedYear, 
+                    SelectedMonth = selectedMonth 
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            return View("CompletionPlans", new CompletionPlansViewModel() 
+            {
+                ErrorText = ex.Message,
+                WorkerId = workerId,
+                SelectedYear = selectedYear,
+                SelectedMonth = selectedMonth
+            });
+        }
     }
 }
