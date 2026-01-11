@@ -293,7 +293,7 @@
                                                             data-bs-toggle="modal"
                                                             data-bs-target="#createPlanModal"
                                                             data-plan-id="@plan.RnDaily"
-                                                            data-task-id="@plan.LinkedTaskTitle"
+                                                            data-task-id="@plan.LinkedRnTask"
                                                             data-description="@plan.Description"
                                                             data-hours="@plan.HoursSpent"
                                                             data-date="@plan.WorkDate.ToString("yyyy-MM-dd")"
@@ -376,6 +376,8 @@
                     <!-- служебные поля -->
                     <input type="hidden" name="PlanId" id="planId" />
                     <input type="hidden" name="WorkerId" value="@Model.WorkerId" />
+                    <input type="hidden" name="SelectedYear" value="@Model.SelectedYear" />
+                    <input type="hidden" name="SelectedMonth" value="@Model.SelectedMonth" />
                     <input type="hidden" name="DateOfAddMark" id="selectedDate" />
 
                     <div class="mb-3">

@@ -50,7 +50,7 @@ public class CompletionPlansController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> AddPlan(int workerId, int taskId, DateOnly dateOfAddMark, double hoursSpent, string description)
+    public async Task<IActionResult> AddPlan(int workerId, int selectedYear, int selectedMonth, int taskId, DateOnly dateOfAddMark, double hoursSpent, string description)
     {
         HttpClient client = _httpClientFactory.CreateClient("Api");
 
@@ -72,7 +72,7 @@ public class CompletionPlansController : Controller
             if (response.IsSuccessStatusCode)
             {
                 // Успешно - обновляем страницу
-                return RedirectToAction("FillPlans", new { id = workerId });
+                return RedirectToAction("FillPlans", new { id = workerId, year = selectedYear, month = selectedMonth });
             }
             else
             {
@@ -86,13 +86,45 @@ public class CompletionPlansController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> UpdatePlan(int planId, int workerId, int taskId, DateOnly dateOfAddMark, double hoursSpent, string description)
+    public async Task<IActionResult> UpdatePlan(int taskId, int planId, int workerId, int selectedYear, int selectedMonth, DateOnly dateOfAddMark, double hoursSpent, string description)
     {
         HttpClient client = _httpClientFactory.CreateClient("Api");
 
         HttpResponseMessage response;
 
-        return Ok();
+        try
+        {
+            // Отправляем запрос к API
+            response = await client.PutAsync($"updatemarkforpllan?rnDaily={planId}&rnTask={taskId}&hoursSpent={hoursSpent}&description={description}", null);
+
+            string responseContent = await response.Content.ReadAsStringAsync();
+
+            if (responseContent == "Запись успешно обновлена")
+            {
+                // Успешно - обновляем страницу
+                return RedirectToAction("FillPlans", new { id = workerId, year = selectedYear, month = selectedMonth });
+            }
+            else
+            {
+                return View("CompletionPlans", new CompletionPlansViewModel()
+                {
+                    ErrorText = "Ошибка при обращении к апи",
+                    WorkerId = workerId,
+                    SelectedYear = selectedYear,
+                    SelectedMonth = selectedMonth
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            return View("CompletionPlans", new CompletionPlansViewModel()
+            {
+                ErrorText = ex.Message,
+                WorkerId = workerId,
+                SelectedYear = selectedYear,
+                SelectedMonth = selectedMonth
+            });
+        }
     }
 
     [HttpPost]
